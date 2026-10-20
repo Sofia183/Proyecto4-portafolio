@@ -3,7 +3,7 @@
 }
 
 html {
-    margin: 0; 
+    margin: 0;
     padding: 0;
 
 }
@@ -16,6 +16,33 @@ body {
   color: #ffffff;
 }
 
+/* Red de seguridad contra el scroll horizontal. Las causas reales están
+   corregidas abajo (100vw -> 100%, márgenes en %, min-width en flex);
+   esto solo evita que un elemento nuevo vuelva a sacar la barra.
+   Debe ir en html Y en body: solo en body no siempre funciona. */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+/* Oculta visualmente sin sacar el contenido del árbol de accesibilidad:
+   sigue siendo leído por buscadores y lectores de pantalla.
+   No usar display:none ni visibility:hidden, que sí lo eliminarían. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .contenedor {
   padding: 60px 20px;
   max-width: 100%;
@@ -23,65 +50,368 @@ body {
 }
 
 #presentacion {
-  width: 100vw;
+  position: relative;
+  overflow: hidden;
+  /* 100% y no 100vw: 100vw incluye el ancho de la barra de scroll vertical,
+     así que en escritorio sobraban ~15px por la derecha */
+  width: 100%;
+  height: 100vh;
   margin-top: 0;
   background-color: #1a1a1a;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  justify-content: center;
   padding: 2rem 10rem;
   box-sizing: border-box;
-  gap: 2rem;
 }
 
-.texto-presentacion {
-  font-size: 1.5rem;  
-  flex: 1;
-  text-align: center;
-  padding: 20px 0;
+.video-presentacion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
 }
 
-.texto-presentacion h1 {
-  flex: 1;
-  font-size: 5rem;
-  margin-bottom: 1rem;
-  margin: 0 0 1rem 0;
-  color: #874b8f;
+/* Dos columnas en escritorio: texto a la izquierda, imagen a la derecha */
+.sobre-mi-wrapper {
+  display: grid;
+  grid-template-columns: 1fr minmax(280px, 340px);
+  gap: 4rem;
+  /* stretch: la columna de texto iguala el alto de la ficha */
+  align-items: stretch;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
-.imagen-presentacion {
+.sobre-mi-texto {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Bloque "People also ask" al estilo de los resultados de Google, en dark mode */
+.mas-preguntas {
+  margin-top: 2.5rem;
+  /* Sin caja: se apoya directamente sobre el fondo negro de la página */
+  /* Absorbe el alto sobrante para acabar a la misma altura que la ficha */
   flex: 1;
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
 }
 
+.mas-preguntas-titulo {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: normal;
+  color: #e8e8e8;
+}
 
-.imagen-presentacion img { 
-  width: 250px;
-  height: 250px;
-  object-fit: cover;
+.pregunta {
+  border-top: 1px solid #2e2e2e;
+  /* Reparten el sobrante en filas de alto igual, sin comprimir el contenido */
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pregunta summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 0;
+  font-size: 1rem;
+  color: #e8e8e8;
+  cursor: pointer;
+  list-style: none;
+}
+
+/* Oculta el triángulo por defecto de <details> */
+.pregunta summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron circular a la derecha, como el de Google */
+.pregunta summary::after {
+  content: "";
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  border: 6px solid #f89e62;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  background-color: #232323;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bdbdbd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 18px 18px;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.pregunta summary:hover::after {
+  background-color: #2e2e2e;
+}
+
+.pregunta[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.pregunta p {
+  margin: 0;
+  padding: 0 0 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: #b9b9b9;
+}
+
+.pregunta p a {
+  color: #c08fc7;
+}
+
+/* Ficha tipo infobox de Wikipedia, en dark mode */
+.ficha {
+  /* Conserva su alto natural; es la columna de texto la que se estira */
+  align-self: start;
+  background-color: #161616;
+  border: 1px solid #2e2e2e;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.ficha-titulo {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  background-color: #1f1f1f;
+  border-bottom: 1px solid #2e2e2e;
+  font-size: 1.15rem;
+  font-weight: bold;
+  text-align: center;
+  color: #ffffff;
+}
+
+.ficha-foto {
+  padding: 1rem 1rem 0.75rem;
+  text-align: center;
+}
+
+/* Sin recorte: la foto se muestra entera, como en Wikipedia */
+.ficha-foto img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 4px;
+}
+
+/* Marcador mientras no exista assets/sobre-mi.jpg */
+.ficha-seccion {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background-color: #1f1f1f;
+  border-top: 1px solid #2e2e2e;
+  border-bottom: 1px solid #2e2e2e;
+  font-size: 0.9rem;
+  font-weight: bold;
+  text-align: center;
+  color: #c08fc7;
+}
+
+.ficha-datos {
+  margin: 0;
+  padding: 0;
+}
+
+.ficha-fila {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  gap: 0.75rem;
+  padding: 0.55rem 1rem;
+  border-bottom: 1px solid #242424;
+}
+
+.ficha-fila:last-child {
+  border-bottom: none;
+}
+
+.ficha-fila dt {
+  font-weight: bold;
+  color: #ffffff;
+}
+
+.ficha-fila dd {
+  margin: 0;
+  color: #cfcfcf;
+}
+
+.ficha-fila dd a {
+  color: #c08fc7;
+  text-decoration: none;
+}
+
+.ficha-fila dd a:hover {
+  text-decoration: underline;
 }
 
 #sobre-mi h2 {
   font-size: 2.5rem;
+  margin-top: 0;
   margin-bottom: 1rem;
   color: #874b8f;
 }
 
-#sobre-mi p {
+/* Hijo directo: no debe alcanzar los párrafos de "People also ask" */
+.sobre-mi-texto > p {
   font-size: 1.25rem;
   line-height: 1.8;
   color: #ffffff;
-  max-width: 800px;
 }
 
+/* ============================================================
+   TÉRMINOS CON VISTA PREVIA, AL ESTILO DE WIKIPEDIA
+   ============================================================ */
+
+/* El término es un <button>, así que hay que desmontarle todo el aspecto
+   de botón que le pone el navegador para que parezca texto corriente.
+   'inherit' en la tipografía es imprescindible: los botones NO heredan la
+   fuente del párrafo por defecto, y sin esto saldría en la fuente del
+   sistema, más pequeña y distinta del resto de la frase. */
+.termino-wiki {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  line-height: inherit;
+  /* Azul de enlace de Wikipedia (#3366cc) aclarado lo justo para fondo
+     negro: el original da 3,9:1 de contraste y la norma de accesibilidad
+     pide 4,5:1 para texto de este tamaño. Este llega de sobra. */
+  color: #4a7fd6;
+  /* En reposo no lleva subrayado: aparece solo al pasar el cursor.
+     Se declara 'none' y no se omite porque el navegador subraya los
+     enlaces por su cuenta y aquí queremos control explícito. */
+  text-decoration: none;
+  /* El subrayado algo separado del texto, como en Wikipedia */
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* Al pasar por encima aparece el subrayado. El color NO cambia: la palabra
+   se mantiene siempre en #4a7fd6, antes, durante y después. */
+.termino-wiki:hover,
+.termino-wiki:focus-visible {
+  text-decoration: underline;
+}
+
+.termino-wiki:focus-visible {
+  outline: 2px solid #6a99e4;
+  outline-offset: 2px;
+}
+
+/* La tarjeta. Es UNA sola, reutilizada para todos los términos: el
+   JavaScript le cambia el texto y la coloca junto al término activo.
+   position: absolute con coordenadas de página (no de ventana) para que
+   acompañe al texto al hacer scroll. */
+.tarjeta-wiki {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 500;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  padding: 20px 22px;
+  /* Bordes curvos para que resulte más amable a la vista */
+  border-radius: 18px;
+
+  /* EFECTO LUPA / CRISTAL
+     El fondo es semitransparente, así que se ve lo que hay detrás (el
+     propio texto del párrafo). backdrop-filter difumina esa capa de atrás
+     ANTES de pintarla, que es lo que da la sensación de mirar a través de
+     un cristal grueso. Es distinto de filter: blur(), que difuminaría la
+     tarjeta entera, texto incluido.
+     El prefijo -webkit- va primero porque Safari lo necesitó durante años
+     y aún lo reconoce. */
+  background-color: rgba(28, 30, 34, 0.55);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
+  backdrop-filter: blur(16px) saturate(130%);
+  /* Borde claro y brillo interior: el canto de la lente. Sin esto la
+     tarjeta no tiene límite definido y se funde con el fondo. */
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 10px 36px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #eaecf0;
+  /* Tipografía propia, independiente del párrafo: el texto del artículo
+     es más grande y aquí necesitamos algo compacto y legible. */
+  font-size: 0.95rem;
+  line-height: 1.55;
+  /* pointer-events: none para que la tarjeta no se interponga: si el ratón
+     pudiera "entrar" en ella, al salir del término se dispararía un
+     mouseleave y la tarjeta parpadearía.
+     La excepción es .interactiva, más abajo. */
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease;
+}
+
+.tarjeta-wiki.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
+.tarjeta-wiki p {
+  margin: 0;
+}
+
+/* Excepción: una tarjeta que lleva un enlace dentro SÍ tiene que recibir
+   clics, así que se le devuelven los pointer-events. El parpadeo que esto
+   provocaría lo evita el JavaScript con un margen de cierre (ver GRACIA en
+   main.js): al entrar el ratón en la tarjeta, el cierre se cancela. */
+.tarjeta-wiki.interactiva {
+  pointer-events: auto;
+}
+
+/* El enlace de dentro de la tarjeta: mismo azul que los términos, pero este
+   sí va subrayado siempre, porque aquí no hay nada más que indique que se
+   puede pulsar. */
+.tarjeta-wiki a {
+  color: #4a7fd6;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tarjeta-wiki a:hover,
+.tarjeta-wiki a:focus-visible {
+  color: #6a99e4;
+}
+
+.tarjeta-wiki a:focus-visible {
+  outline: 2px solid #6a99e4;
+  outline-offset: 2px;
+}
+
+/* Si el navegador no sabe difuminar el fondo, el fondo semitransparente
+   dejaría ver el texto de detrás NÍTIDO y la tarjeta sería ilegible.
+   En ese caso se vuelve casi opaca. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tarjeta-wiki {
+    background-color: rgba(28, 30, 34, 0.97);
+  }
+}
+
+/* Quien haya pedido menos movimiento ve la tarjeta aparecer de golpe */
+@media (prefers-reduced-motion: reduce) {
+  .tarjeta-wiki {
+    transition: none;
+  }
+}
+
+/* Mismo tamaño que el resto de títulos de sección (h2) */
 .titulo-skills {
   text-align: center;
-  font-size: 2rem;
+  font-size: 2.5rem;
   font-weight: bold;
   margin-bottom: 20px;
   color: #874b8f;
@@ -89,11 +419,11 @@ body {
 
 
 .contenedor-logos {
-  width: 100vw;
+  /* Mismo motivo que en #presentacion: 100vw desbordaba por la barra */
+  width: 100%;
   background-color: #000000;
   overflow: hidden;
   padding: 20px 0;
-  background-color: #000000;
 }
 
 .slider {
@@ -106,11 +436,19 @@ body {
 
 .slide-track {
   display: flex;
-  width: calc(250px * 10); /* ancho total si hay 10 logos */
+  width: max-content;
   animation: scroll 25s linear infinite;
+  will-change: transform;
+}
+
+.logo-set {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
 }
 
 .logo-slide {
+  flex-shrink: 0;
   width: 80px;
   height: auto;
   margin: 0 20px;
@@ -118,6 +456,46 @@ body {
   filter: none;
   opacity: 1;
   transition: none;
+}
+
+/* Compensación de los logos con texto.
+   Todos los lienzos son cuadrados de 300x300, así que un logo apaisado
+   (por ejemplo Slack: 242x62) deja casi todo el lienzo vacío y, al meterlo
+   en una caja de 80x80, su parte dibujada queda diminuta frente a un logo
+   cuadrado como Figma. Se corrige dándoles una caja más ancha, con lo que
+   la parte pintada crece en proporción.
+
+   Se seleccionan por el nombre del archivo ([src*="..."]) para no tener
+   que añadir clases a mano en los 44 <img> del carrusel (la tira está
+   duplicada para que el bucle sea continuo).
+
+   Solo en escritorio: en móvil las cajas son más pequeñas y estas anchuras
+   desbordarían el carril. */
+@media (min-width: 769px) {
+  /* El carril crece para dar cabida a las cajas ampliadas. Como el lienzo
+     es cuadrado, ensanchar la caja la hace igual de alta: una caja de
+     135px mide 135 de alto y necesita un carril mayor que ese. */
+  .slider {
+    height: 140px;
+  }
+
+  /* Apaisados moderados (unas 2 veces más anchos que altos) */
+  .logo-slide[src*="meta-business"],
+  .logo-slide[src*="semrush"],
+  .logo-slide[src*="netlify"],
+  .logo-slide[src*="linux"],
+  .logo-slide[src*="power-bi"] {
+    width: 110px;
+  }
+
+  /* Muy apaisados (3 veces o más) */
+  .logo-slide[src*="hubspot"],
+  .logo-slide[src*="shopify"],
+  .logo-slide[src*="slack"],
+  .logo-slide[src*="vercel"],
+  .logo-slide[src*="git-and-github"] {
+    width: 135px;
+  }
 }
 
 @keyframes scroll {
@@ -129,86 +507,6 @@ body {
   }
 }
 
-
-.experiencia-estudios {
-  width: 100%;
-  margin-top: 2rem;
-  padding: 2rem;
-  box-sizing: border-box;
-}
-
-.contenedor-experiencia-estudios {
-  background-color: #1a1a1a; /* fondo gris claro */
-  padding: 2rem 1rem;
-  width:100vw;
-  text-align: center;
-
-}
-
-.tab {
-  padding: 0.5rem 1.5rem;
-  border: none;
-  background: none;
-  font-weight: bold;
-  cursor: pointer;
-  border-bottom: 2px solid transparent;
-  font-size: 1.2rem;
-  text-align: center;
-  color: #ffffff;
-  
-}
-
-.tabs {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  margin-bottom: 2rem;
-}
-
-.tab.active {
-  border-bottom: 2px solid #fc8d43;
-  font-weight: bold;
-  color: #874b8f;
- 
-}
-
-.slider-wrapper {
-  overflow: hidden;
-  width: 100%;
-}
-
-.slider-contenido {
-  display: flex;
-  transition: transform 0.4s ease-in-out;
-  width: 200%; /* 2 slides */
-}
-
-.slide {
-  flex: 50%; /* ocupa la mitad del contenedor porque hay 2 slides */
-  padding: 1rem;
-  box-sizing: border-box;
-
-}
-
-.slider-wrapper {
-  height: 300px;
-  overflow: hidden;
-  position: relative;
-}
-
-.slider-contenido {
-  display: flex;
-  height: 100%;
-}
-
-.slide h3, .slide p {
-  width: auto;
-  max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
-  text-align: center !important;
-  color: #ffffff;
-}
 
 
 header {
@@ -226,19 +524,23 @@ header {
   gap: 0.5rem;
 }
 
-.logo {
-  width: 50px;
-  height: 50px;
-  object-fit: cover;
-  border-radius: 0;
-  display: block;
-}
-
+/* margin:0 porque ahora es un <p> y su margen por defecto descolocaba
+   el logo dentro del flex de la cabecera. */
 .nombre-sofia {
   font-weight: bold;
   font-size: 1.2rem;
   color: #ffffff;
+  margin: 0;
 }
+
+.logo {
+  height: 50px;
+  width: 50px;
+  object-fit: contain;
+  border-radius: 0;
+  display: block;
+}
+
 
 .cabecera-menu .nav-links {
   display: flex;
@@ -273,20 +575,69 @@ header {
   width: 24px;
   height: 24px;
   object-fit: contain;
+  /* Los archivos se guardan EN COLOR y aquí se apagan. Se hace en este
+     sentido porque grayscale() sabe quitar el color, pero nada puede
+     devolvérselo a una imagen que ya se guardó en gris.
+
+     El brightness(0.7) acompaña al grayscale por el icono de GitHub: su
+     disco es blanco, y el blanco ya es gris, así que quitarle el color no
+     lo cambiaba en absoluto y se quedaba sin efecto al pasar el ratón.
+     Atenuando también el brillo, los tres se apagan y los tres se
+     encienden, aunque dos lo hagan con color y el otro con luz. */
+  filter: grayscale(1) brightness(0.7);
+  transition: filter 0.25s ease;
+}
+
+/* Al pasar el cursor se quita el filtro: vuelven el color y el brillo */
+.icono-contacto:hover img,
+.icono-contacto:focus-visible img {
+  filter: grayscale(0) brightness(1);
+}
+
+/* Contorno visible para quien navega con el teclado */
+.icono-contacto:focus-visible {
+  outline: 2px solid #faa525;
+  outline-offset: 4px;
+}
+
+/* Sin animación si la persona ha pedido menos movimiento; el cambio de
+   color se mantiene, pero pasa de golpe en vez de desvanecerse */
+@media (prefers-reduced-motion: reduce) {
+  .icono-contacto img {
+    transition: none;
+  }
 }
 
 .cabecera-derecha .icono-contacto {
   margin: 0 8px;
 }
 
+/* main ocupa todo el ancho: el hero y la banda de logos son a sangre.
+   Quien limita el ancho del contenido es cada sección por dentro
+   (.sobre-mi-wrapper, .contenedor-contacto), no main.
+   Antes: max-width 1200px + margin 0, así que en pantallas anchas
+   el hero se salía de main y empujaba la página hacia la derecha. */
 main {
-  max-width: 1200px;
-  margin: 0;  
-  padding: 0px;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
 }
 
+/* ============================================================
+   MY PROJECTS — estilo retro / pixel art
+   Paleta: fondo oscuro tipo CRT + verde lima como color de acción.
+   Nada de border-radius aquí: los bordes duros son parte del look.
+   ============================================================ */
+
 .contenedor-proyectos {
-  width: 100%;  
+  --lima: #a6e22e;          /* verde lima, color de acción */
+  --lima-sombra: #4f7a0d;   /* su sombra dura, para el efecto de relieve */
+  --marco: #2b2340;         /* fondo de tarjeta */
+  --marco-borde: #f2f0e6;   /* borde pixelado claro */
+
+  width: 100%;
   padding: 10px 10px;
   background-color: transparent;
   text-align: center;
@@ -294,13 +645,15 @@ main {
   overflow: hidden;
 }
 
-.contenedor-proyectos h1 {
+.contenedor-proyectos h2 {
   font-size: 2.5rem;
   margin-bottom: 10px;
   color: #874b8f;
 }
 
-.contenedor-proyectos p {
+/* Solo el párrafo de introducción, no los de dentro de las tarjetas:
+   con el descendiente suelto también alcanzaba a la pantalla de carga. */
+.contenedor-proyectos > p {
   font-size: 1.2rem;
   margin-bottom: 40px;
   color: #ffffff;
@@ -313,7 +666,7 @@ main {
   max-width: 100%;
   margin: auto;
   box-sizing: border-box;
-  padding: 0px 100px
+  padding: 0 100px;
 }
 
 .carousel {
@@ -321,58 +674,437 @@ main {
   transition: transform 0.5s ease;
   scroll-behavior: smooth;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  gap: 12px;
+  /* Sin snap en escritorio, a propósito. Las tarjetas llevan
+     transform: scale(0.80) con origen centrado, así que su caja visual
+     queda ~40px metida respecto a su caja de maquetación. El área de snap
+     usa la caja YA escalada, de modo que "mandatory" arrastraba el carrusel
+     solos 36px nada más cargar y cortaba la primera tarjeta.
+     En móvil sí se mantiene (scale(1) allí), ver la media query. */
+  scroll-snap-type: none;
+  /* 7.967% reproduce la separación que antes aparecía "gratis": el
+     scale(0.80) encogía la tarjeta dentro de su caja y el sobrante se veía
+     como hueco. Ahora que la caja mide lo que se ve, ese espacio hay que
+     pedirlo de forma explícita. En móvil se vuelve a 12px (ver media query),
+     porque allí las tarjetas nunca estuvieron escaladas. */
+  gap: 7.967%;
+  /* El scroll horizontal del carrusel es intencionado, pero su barra
+     se ve fea bajo las tarjetas: se navega con las flechas y el swipe */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  /* Holgura para que la tarjeta elevada quepa entera.
+     Al poner overflow-x, el navegador convierte overflow-y de 'visible' a
+     'auto', así que este contenedor RECORTA por arriba y por abajo aunque
+     no se lo pidamos. Como al pasar el cursor la tarjeta sube 4,8px (son
+     6px multiplicados por el scale 0.8) y su borde pixelado sobresale otros
+     3,2px, hacen falta unos 8px arriba: con menos, se corta el borde verde.
+     OJO: el padding NO admite valores negativos. Si se pone uno, el
+     navegador descarta la línea ENTERA y el contenedor se queda sin ningún
+     padding. Para restar espacio hay que usar margin, que sí los acepta. */
+  padding: 12px 0 8px;
 }
 
+.carousel::-webkit-scrollbar {
+  display: none;
+}
+
+/* --- Tarjeta --- */
+
+/* --u: factor de escala de la tarjeta. Sustituye al antiguo
+   transform: scale(0.80).
+
+   El transform encogía la tarjeta SOLO a la vista: el navegador seguía
+   reservando el tamaño original en la maquetación, y eso dejaba ~115px de
+   vacío debajo de cada tarjeta que ninguna regla de espaciado podía quitar.
+   Además el carrusel se auto-desplazaba al cargar, porque el punto de
+   anclaje se calcula sobre la caja ya escalada.
+
+   Ahora cada medida se multiplica por --u, así que la tarjeta ocupa de
+   verdad lo que se ve. El aspecto es idéntico, pero el navegador ya sabe
+   cuánto mide. Para cambiar el tamaño de las tarjetas, toca solo --u. */
 .proyecto-card {
-  flex: 0 0 33.333%; /* Para mostrar 3 por pantalla en desktop */
-  background-color: #e4bde9;
-  padding: 20px;
-  border-radius: 15px;
+  --u: 0.8;
+
+  /* 26.6664% = el 33.333% de antes multiplicado por 0.8: el ancho que
+     realmente se veía. Siguen entrando 3 por pantalla. */
+  flex: 0 0 26.6664%;
+  background-color: var(--marco);
+  padding: calc(20px * var(--u));
+  border-radius: 0;
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
   text-align: center;
-  margin: 0.1rem;
-  transform: scale(0.80);
-  transform-origin: top center;
-  margin-right: 12px;
+  margin: calc(0.1rem * var(--u));
+  margin-right: calc(12px * var(--u));
+  /* Borde de 4px con las esquinas mordidas: así se dibujaba un marco
+     en 8 bits. Cuatro sombras planas en cruz, sin difuminado. */
+  box-shadow:
+    0 calc(-4px * var(--u)) 0 0 var(--marco-borde),
+    0 calc(4px * var(--u)) 0 0 var(--marco-borde),
+    calc(-4px * var(--u)) 0 0 0 var(--marco-borde),
+    calc(4px * var(--u)) 0 0 0 var(--marco-borde);
+  transition: transform 0.15s steps(2), box-shadow 0.15s steps(2);
+}
+
+.proyecto-card:hover {
+  /* Ya no hace falta repetir el scale: el transform queda libre para la
+     elevación, que es lo único que debería hacer. */
+  transform: translateY(calc(-6px * var(--u)));
+  box-shadow:
+    0 calc(-4px * var(--u)) 0 0 var(--lima),
+    0 calc(4px * var(--u)) 0 0 var(--lima),
+    calc(-4px * var(--u)) 0 0 0 var(--lima),
+    calc(4px * var(--u)) 0 0 0 var(--lima);
+}
+
+/* Marco de la imagen: hace de "pantalla" con líneas de barrido encima */
+.proyecto-pantalla {
+  position: relative;
+  width: 100%;
+  border: calc(4px * var(--u)) solid #0d0a14;
+  background-color: #0d0a14;
 }
 
 .proyecto-card img {
+  display: block;
   width: 100%;
   aspect-ratio: 1/1;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 0;
+  /* Si el navegador escala la imagen, que lo haga a bloques y no borroso */
+  image-rendering: pixelated;
+  /* Colores más saturados y contrastados, como un monitor viejo */
+  filter: saturate(1.25) contrast(1.1);
 }
 
-.proyecto-card h2 {
-  font-size: 1.4rem;
-  margin: 10px 0 5px;
-  color: #000000;
+/* Scanlines: franjas horizontales de 1px cada 3px sobre la imagen */
+.proyecto-pantalla::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.28) 0px,
+    rgba(0, 0, 0, 0.28) calc(1px * var(--u)),
+    transparent calc(1px * var(--u)),
+    transparent calc(3px * var(--u))
+  );
+}
+
+.proyecto-card h3 {
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: calc(0.8rem * var(--u));
+  line-height: 1.6;
+  margin: calc(18px * var(--u)) 0 calc(10px * var(--u));
+  color: var(--lima);
+  text-transform: uppercase;
 }
 
 .proyecto-card p {
-  font-size: 1rem;
-  margin-bottom: 15px;
-  color: #000000;
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: calc(1.25rem * var(--u));
+  line-height: 1.3;
+  margin-bottom: calc(18px * var(--u));
+  color: #e8e6dd;
 }
+
+/* --- Botón: verde lima con relieve duro, se hunde al pulsarlo --- */
 
 .proyecto-card .btn {
-  padding: 8px 16px;
-  background-color: #222;
-  color: #fff;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: calc(0.7rem * var(--u));
+  padding: calc(12px * var(--u)) calc(18px * var(--u));
+  background-color: var(--lima);
+  color: #16210a;
   text-decoration: none;
-  border-radius: 8px;
-  transition: background-color 0.3s ease;
+  border-radius: 0;
+  /* margin-top:auto empuja el botón abajo: todas las tarjetas lo alinean
+     aunque sus descripciones tengan distinto largo */
+  margin-top: auto;
+  box-shadow: calc(4px * var(--u)) calc(4px * var(--u)) 0 0 var(--lima-sombra);
+  transition: none;
 }
 
-.proyecto-card .btn:hover {
-  background-color: #555;
+.proyecto-card .btn:hover,
+.proyecto-card .btn:focus-visible {
+  background-color: #c6ff4a;
 }
+
+.proyecto-card .btn:active {
+  /* Se desplaza justo lo que mide su sombra: parece que se hunde */
+  transform: translate(calc(4px * var(--u)), calc(4px * var(--u)));
+  box-shadow: none;
+}
+
+/* --- Tarjetas de proyectos aún sin publicar --- */
+
+.proyecto-card-cargando {
+  justify-content: center;
+  min-height: calc(380px * var(--u));
+}
+
+.pantalla-carga {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(18px * var(--u));
+  width: 100%;
+}
+
+.texto-carga {
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: calc(1rem * var(--u));
+  color: var(--lima);
+  margin: 0;
+}
+
+/* Los puntos aparecen de uno en uno, como en una carga real.
+   Se recortan con clip-path en vez de animar el texto: así ocupan
+   siempre el mismo ancho y "LOADING" no se mueve de sitio. */
+.texto-carga::after {
+  content: "...";
+  display: inline-block;
+  width: 3ch;
+  text-align: left;
+  animation: puntos-carga 1.2s steps(4, jump-none) infinite;
+}
+
+@keyframes puntos-carga {
+  from { clip-path: inset(0 100% 0 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+
+.barra-carga {
+  width: 80%;
+  max-width: calc(220px * var(--u));
+  height: calc(20px * var(--u));
+  padding: calc(3px * var(--u));
+  background-color: #0d0a14;
+  box-shadow:
+    0 calc(-4px * var(--u)) 0 0 var(--marco-borde),
+    0 calc(4px * var(--u)) 0 0 var(--marco-borde),
+    calc(-4px * var(--u)) 0 0 0 var(--marco-borde),
+    calc(4px * var(--u)) 0 0 0 var(--marco-borde);
+}
+
+.barra-carga span {
+  display: block;
+  height: 100%;
+  background-color: var(--lima);
+  /* steps() en vez de una transición suave: la barra avanza a saltos,
+     como si se rellenara bloque a bloque */
+  animation: llenar-barra 2.4s steps(10, end) infinite;
+}
+
+@keyframes llenar-barra {
+  0%   { width: 0; }
+  90%  { width: 100%; }
+  100% { width: 100%; }
+}
+
+.nota-carga {
+  font-family: 'VT323', 'Courier New', monospace;
+  font-size: calc(1.2rem * var(--u));
+  letter-spacing: calc(2px * var(--u));
+  color: #e8e6dd;
+  margin: 0;
+  animation: parpadeo 1.6s steps(1, end) infinite;
+}
+
+@keyframes parpadeo {
+  0%, 60%   { opacity: 1; }
+  61%, 100% { opacity: 0.25; }
+}
+
+/* Quien haya pedido menos movimiento en su sistema ve la carga quieta */
+@media (prefers-reduced-motion: reduce) {
+  .texto-carga::after,
+  .barra-carga span,
+  .nota-carga {
+    animation: none;
+  }
+  .barra-carga span {
+    width: 60%;
+  }
+  .texto-carga::after {
+    clip-path: none;
+  }
+}
+
+/* ============================================================
+   BOTÓN "HIRE ME"
+   Último bloque de la página: la llamada a la acción.
+   Reutiliza el mismo truco de relieve que los botones "View project":
+   una sombra dura y desplazada; al pulsar, el botón se mueve justo esos
+   píxeles y la sombra desaparece, así que parece que se hunde.
+   ============================================================ */
+
+.contenedor-hire {
+  /* ⬇️ TAMAÑO DEL BOTÓN: cambia solo este número ⬇️
+     Es el ancho en pantallas grandes. El alto se ajusta solo para no
+     deformar la imagen. En pantallas estrechas manda el 60% del ancho de
+     pantalla, así que ahí este valor no llega a aplicarse. */
+  --ancho-hire: 300px;
+
+  /* Centrado horizontal y vertical del botón dentro de la sección */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  /* Espaciado simétrico alrededor del botón: 66px arriba igualan
+     visualmente a los 80px de abajo. No son el mismo número porque el
+     botón proyecta una sombra de 8px hacia abajo que el ojo cuenta como
+     parte del botón, y la tarjeta de arriba tiene 3,2px de borde por
+     debajo. Descontando ambos, el hueco percibido queda igualado.
+     (Antes aquí había un margin-top: -80px para compensar el vacío del
+     scale(0.80) de las tarjetas; al quitar ese scale dejó de hacer falta.) */
+  padding: 66px 20px 80px;
+  width: 100%;
+  /* Cursor personalizado, solo dentro de esta sección. Los dos números son
+     el "punto caliente": el píxel de la imagen que de verdad hace clic.
+     21 y 6 son la punta del dedo índice, medida sobre el PNG.
+     El 'pointer' del final es el respaldo: si el navegador no puede cargar
+     la imagen (o la descarta por tamaño), al menos sale la manita del
+     sistema en vez de la flecha. */
+  cursor: url('./assets/cursor.png') 21 6, pointer;
+}
+
+/* Esta clase la pone el JavaScript solo cuando ha conseguido crear el
+   cursor falso. Hasta entonces sigue el de arriba, así que si el JS
+   fallara nadie se queda sin puntero. */
+.contenedor-hire.con-cursor-propio,
+.contenedor-hire.con-cursor-propio * {
+  cursor: none;
+}
+
+/* El cursor falso. position: fixed porque se mueve respecto a la ventana,
+   no a la página: así no se descoloca al hacer scroll.
+   pointer-events: none es imprescindible: sin él, el propio cursor
+   taparía el botón y los clics no llegarían. */
+.cursor-mano {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 128px;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  /* will-change avisa al navegador de que esto se va a mover mucho,
+     para que lo prepare en una capa aparte y no repinte media pantalla */
+  will-change: transform;
+}
+
+.cursor-mano.visible {
+  opacity: 1;
+}
+
+/* La animación va en la IMAGEN, no en el contenedor. El contenedor ya usa
+   su transform para seguir al ratón; si le añadiéramos aquí otro transform
+   se pisarían entre ellos y el cursor daría saltos. Separar
+   "posición" (contenedor) de "animación" (imagen) evita el conflicto. */
+.cursor-mano img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* image-rendering: la imagen es pequeña y se vería borrosa suavizada */
+  animation: dedo-clic 1.4s ease-in-out infinite;
+  transform-origin: top center;
+}
+
+/* El gesto: la mano baja y vuelve, con una pausa larga entre repeticiones
+   para que parezca un clic puntual y no un temblor continuo. */
+@keyframes dedo-clic {
+  0%, 60%, 100% { transform: translateY(0) scaleY(1); }
+  70%           { transform: translateY(5px) scaleY(0.94); }
+  80%           { transform: translateY(0) scaleY(1); }
+  88%           { transform: translateY(4px) scaleY(0.96); }
+  94%           { transform: translateY(0) scaleY(1); }
+}
+
+/* Si la persona ha pedido menos movimiento, el cursor sigue apareciendo
+   pero deja de hacer el gesto. */
+@media (prefers-reduced-motion: reduce) {
+  .cursor-mano img {
+    animation: none;
+  }
+}
+
+.hire-btn {
+  display: inline-block;
+  /* line-height:0 quita el hueco fantasma que deja el navegador debajo de
+     una imagen por tratarla como texto */
+  line-height: 0;
+  text-decoration: none;
+  /* 'inherit' para heredar el cursor personalizado de .contenedor-hire.
+     Hace falta decirlo explícitamente: el navegador aplica su propio
+     'cursor: pointer' a todo <a> con href, y esa regla suya gana a la
+     herencia. Sin este inherit, la manita desaparecía justo encima del
+     botón, que es donde más se nota. */
+  cursor: inherit;
+}
+
+.hire-btn img {
+  display: block;
+  /* min() coge el valor más pequeño de los dos: manda --ancho-hire salvo
+     en pantallas estrechas, donde el 80% del ancho de pantalla es menor.
+     Para cambiar el tamaño, edita --ancho-hire arriba, no esta línea. */
+  width: min(var(--ancho-hire), 45vw);
+  height: auto;
+  /* El PNG es pixel art: 'pixelated' evita que el navegador lo suavice
+     al reducirlo y mantiene los bordes duros */
+  image-rendering: pixelated;
+  /* drop-shadow (y no box-shadow) porque sigue el contorno transparente
+     del PNG en vez de dibujar un rectángulo. 0 de desenfoque = sombra dura.
+     La sombra va recta hacia abajo (0 en horizontal, 8px en vertical):
+     así el botón parece apoyado sobre la página, con hueco por debajo. */
+  filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.6));
+  /* steps(2) en vez de una transición suave: el salto a tirones encaja
+     con la estética de 8 bits */
+  transition: transform 0.08s steps(2), filter 0.08s steps(2);
+}
+
+/* Con solo pasar el cursor el botón ya se hunde: baja en vertical
+   exactamente los 8px que medía su sombra y la sombra desaparece, así que
+   ocupa el hueco que había debajo y queda pegado a la página.
+   Al no quedar sombra, el movimiento se lee como hundimiento y no como
+   desplazamiento. Nada de movimiento lateral. */
+.hire-btn:hover img,
+.hire-btn:focus-visible img {
+  transform: translateY(8px);
+  filter: none;
+}
+
+/* Al hacer clic ya está hundido, así que se queda donde está y solo se
+   oscurece un punto: confirma la pulsación sin dar un segundo salto. */
+.hire-btn:active img {
+  transform: translateY(8px);
+  filter: brightness(0.9);
+}
+
+/* Marco de foco visible para quien navega con el teclado */
+.hire-btn:focus-visible {
+  outline: 4px solid var(--lima, #a6e22e);
+  outline-offset: 6px;
+}
+
+/* Si la persona ha pedido menos movimiento en su sistema, quitamos la
+   ANIMACIÓN pero no la respuesta del botón: el cambio pasa a ser
+   instantáneo en vez de progresivo. El desplazamiento al pulsar no es
+   decoración, es la señal de que el clic se ha registrado, así que se
+   mantiene. Antes aquí había un 'transform: none' que, al ir más abajo
+   en el archivo que la regla :active, la pisaba y dejaba el botón
+   completamente inmóvil. */
+@media (prefers-reduced-motion: reduce) {
+  .hire-btn img {
+    transition: none;
+  }
+}
+
+/* --- Flechas --- */
 
 .arrow {
   position: absolute;
@@ -404,16 +1136,17 @@ section {
 
 
 .contenedor-contacto {
-  background-color: #1a1a1a; /* lila claro */
-  border: 50px;
+  background-color: #1a1a1a;
   border-radius: 16px;
   padding: 60px 20px;
-  margin: 40px auto 40px 5%;
+  /* Antes: margin 40px auto 40px 5%. Con width 100% el margen izquierdo
+     del 5% empujaba la caja fuera de la pantalla por la derecha. */
+  margin: 40px auto;
   max-width: 1200px;
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 100%;
+  width: calc(100% - 40px);
 }
 
 
@@ -422,15 +1155,20 @@ section {
   flex-wrap: wrap;
   justify-content: center;
   gap: 30px;
+  width: 100%;
 }
 
 
+/* min-width: 0 anula el min-width:auto que traen los items flex por
+   defecto y que les impide encogerse por debajo de su contenido:
+   es lo que hacía que el formulario desbordara en anchos pequeños. */
 .contacto-izquierda {
   flex: 1 1 40%;
+  min-width: 0;
 }
 
 .contacto-izquierda h2 {
-  font-size: 28px;
+  font-size: 2.5rem;
   margin-bottom: 10px;
   color: #ffffff;
 }
@@ -468,6 +1206,7 @@ section {
 
 .contacto-derecha {
   flex: 1 1 50%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -477,10 +1216,20 @@ section {
   display: flex;
   flex-direction: column;
   gap: 15px;
+  width: 100%;
+}
+
+/* Sin esto el usuario puede arrastrar el textarea a lo ancho y romper la caja */
+.formulario-contacto textarea {
+  resize: vertical;
 }
 
 .formulario-contacto input,
 .formulario-contacto textarea {
+  /* Los input traen un ancho propio por su atributo size; sin width 100%
+     no se encogen y sacan el formulario de la caja */
+  width: 100%;
+  max-width: 100%;
   padding: 12px;
   border-radius: 8px;
   border: 1.5px solid #555555;
@@ -505,19 +1254,17 @@ section {
 }
 
 
+/* Fila de iconos del pie, centrada sobre el texto de copyright.
+   El tamaño y el efecto al pasar el ratón NO se definen aquí: los traen
+   los enlaces con la clase .icono-contacto, la misma de la cabecera.
+   Antes había aquí un '.iconos-sociales img { width: 36px }' que se ha
+   quitado porque pisaba ese tamaño compartido. */
 .iconos-sociales {
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 16px;
-  margin-top: 20px;
-}
-
-.iconos-sociales img {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-  display: block;
+  margin: 0 0 12px;
 }
 
 
@@ -559,6 +1306,12 @@ footer {
 
   .carousel {
     padding: 10px 50px;
+    /* Aquí las tarjetas no van escaladas, así que el snap sí encaja y
+       ayuda al deslizar con el dedo (en móvil no hay flechas).
+       scroll-padding-left avisa de que el carril empieza tras los 50px
+       de padding: sin esto el navegador se auto-desplazaba 52px. */
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 50px;
   }
 
   .carousel-wrapper {
@@ -571,8 +1324,38 @@ footer {
   padding: 0px 30px
 }
 
+  /* Una tarjeta por pantalla, dejando asomar la siguiente para que se
+     vea que el carrusel se desliza. A la mitad del ancho el titular
+     pixelado no cabe. */
   .proyecto-card {
-    flex: 0 0 calc(50% - 20px);
+    /* --u: 1 porque en móvil las tarjetas nunca se escalaron: aquí se ven
+       a su tamaño completo. Con este único valor vuelven a su medida
+       original todos los textos, paddings y bordes de la tarjeta. */
+    --u: 1;
+    flex: 0 0 78%;
+    padding: 14px;
+  }
+
+  /* El hueco vuelve a píxeles: el 7.967% de escritorio compensaba el
+     espacio que dejaba el scale, y aquí no hay scale que compensar. */
+  .carousel {
+    gap: 12px;
+  }
+
+  .proyecto-card:hover {
+    transform: translateY(-6px);
+  }
+
+  .proyecto-card h3 {
+    font-size: 0.7rem;
+  }
+
+  .proyecto-card-cargando {
+    min-height: 300px;
+  }
+
+  .texto-carga {
+    font-size: 0.85rem;
   }
 
   .arrow {
@@ -580,35 +1363,52 @@ footer {
   }  
 
   #presentacion {
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
+    height: 100vh;
+    /* evita el salto por la barra del navegador en iOS/Android */
+    height: 100svh;
     padding: 20px 10px;
-  }  
-  
-
-.texto-presentacion h1{
-  font-size: 3rem;  
-  flex: 1;
-  text-align: center;
-  padding: 20px 0;
-}
-
-  .imagen-presentacion img {
-    width: 100%;
-    max-width: 260px;
-    margin: 0 auto;
-    display: block;
   }
 
-header h1 {
-  display: none;
-}
+  /* Sobre mí pasa a una sola columna */
+  .sobre-mi-wrapper {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
 
-  .texto-presentacion p {
-    font-size: 1rem;
-    text-align: center;
-    color: #ffffff;
+  /* La ficha se centra y no se estira a todo el ancho */
+  .ficha {
+    max-width: 340px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  /* En móvil todos los títulos de sección bajan al mismo tamaño */
+  #sobre-mi h2,
+  .titulo-skills,
+  .contenedor-proyectos h2,
+  .contacto-izquierda h2 {
+    font-size: 2rem;
+  }
+
+  .sobre-mi-texto > p {
+    font-size: 1.05rem;
+  }
+
+  /* "People also ask" es solo para escritorio */
+  .mas-preguntas {
+    display: none;
+  }
+
+  /* El video vertical (9:16) llena la pantalla sin recortes visibles */
+  .video-presentacion {
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Fallback: si aún no existe hero-mobile.mp4 se usa el horizontal,
+     completo y centrado, en vez de recortado al 30% */
+  #presentacion.hero-sin-version-movil .video-presentacion {
+    object-fit: contain;
   }
 
     .cabecera-izquierda {
@@ -629,6 +1429,13 @@ header h1 {
     display: none;;
   }
 
+  /* Hace del header el punto de referencia de la hamburguesa. Sin esto,
+     al ser 'absolute', se posicionaba respecto al borde de la PÁGINA, y
+     sus 20px desde arriba no tenían relación con el alto del header. */
+  header {
+    position: relative;
+  }
+
   .menu-toggle {
   display: block;
   flex-direction: column;
@@ -639,8 +1446,13 @@ header h1 {
   z-index: 1001;
   color: #faa525;
   position: absolute;
-  top: 20px;
   right: 20px;
+  /* Centrado vertical: el 50% baja su BORDE SUPERIOR hasta la mitad del
+     header, y el translateY(-50%) lo sube luego la mitad de su propia
+     altura. Así queda centrado sea cual sea el alto del header o el
+     tamaño del logo, sin números fijos que recalcular. */
+  top: 50%;
+  transform: translateY(-50%);
 }
 
   .menu-toggle span {
@@ -737,30 +1549,32 @@ header h1 {
   }
 
 
+  /* La caja de contacto se ajusta al ancho de pantalla menos un margen
+     de 12px por lado, en vez de intentar mantener los 1200px */
   .contenedor-contacto {
     flex-direction: column;
     padding: 30px 15px;
     gap: 20px;
+    width: calc(100% - 24px);
+    margin: 24px auto;
   }
 
 
-  .iconos-sociales svg {
-    width: 36px;
-    height: 36px;
-  }
-
-
+  /* El carril tiene que ser MÁS ALTO que la caja del logo. Antes el carril
+     medía 60px y los logos 100px: como el lienzo es cuadrado, esos 100px
+     de ancho eran también 100 de alto y se cortaban por arriba y por abajo.
+     Ahora 56 < 72 y entran enteros. */
   .slider {
-    height: 60px;
+    height: 72px;
   }
 
   .logo-slide {
-    width: 100px;
-    margin: 0 6px;
+    width: 56px;
+    margin: 0 10px;
   }
 
+  /* El font-size lo fija la regla agrupada de títulos de sección de arriba */
   .titulo-skills {
-    font-size: 1.4rem;
     margin-bottom: 16px;
   }
 
@@ -769,4 +1583,110 @@ header h1 {
     padding: 20px 12px;
   }
 
+}
+
+
+/* ============================================================
+   PÁGINA BROMA DEL MODO CLARO (light-mode.html)
+
+   Va en esta misma hoja y no en un archivo aparte para que la página
+   herede sin esfuerzo el fondo negro, la tipografía y los colores del
+   sitio. Todo lo de aquí solo se activa en esa página, porque cuelga
+   de la clase .pagina-broma del <body> o de clases que no existen en
+   index.html.
+   ============================================================ */
+
+.pagina-broma {
+  /* display:flex + margin:auto en el hijo es la forma más corta de
+     centrar algo en vertical y en horizontal a la vez. min-height en
+     vez de height para que, si el contenido crece, la página se
+     estire en lugar de recortarlo. */
+  min-height: 100vh;
+  display: flex;
+}
+
+.broma {
+  margin: auto;
+  padding: 40px 20px;
+  max-width: 600px;
+  width: 100%;
+  text-align: center;
+}
+
+/* El GIF del gato, servido como vídeo.
+   height:auto para que no se deforme, y display:block para que el
+   margin:auto lo centre (un <video> es inline por defecto, igual que una
+   imagen, y sin esto no se centraría). */
+.broma-video {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: auto;
+  margin: 0 auto 32px;
+  border-radius: 8px;
+}
+
+/* Mismo tamaño y mismo morado que los títulos de sección de index.html */
+.broma-texto {
+  margin: 0 0 32px;
+  font-size: 2.5rem;
+  color: #874b8f;
+}
+
+/* Mismo molde que el botón de enviar del formulario (esquinas de 8px,
+   mismo padding y mismo tamaño de letra), pero en verde.
+
+   El verde es #4f7a0d, que NO es un color nuevo: ya estaba en tu CSS como
+   --lima-sombra, la sombra dura de los botones "View project". Así el
+   botón sigue dentro de la paleta del sitio en vez de traer un verde
+   suelto de ninguna parte.
+
+   Es un <a> y no un <button> porque sí lleva a otra página; por eso hay
+   que quitarle el subrayado y darle display:inline-block, que es lo que
+   le permite aceptar el padding. */
+.btn-volver {
+  display: inline-block;
+  padding: 12px 28px;
+  background-color: #4f7a0d;
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: background 0.3s;
+}
+
+/* Al pasar el ratón pasa a naranja, con las letras en blanco.
+
+   El naranja es #b2551b, que es EL MISMO naranja de antes (#e16b22) con
+   el brillo bajado: mismo tono (23 grados) y misma saturación (85%), solo
+   que al 70% de brillo en vez de al 88%. Con el claro, las letras blancas
+   se quedaban en 3,32:1 de contraste, por debajo del 4,5:1 que pide la
+   norma; con este suben a 4,99:1.
+   Si lo prefieres más vivo, vuelve a poner #e16b22 en esta línea. */
+.btn-volver:hover,
+.btn-volver:focus-visible {
+  background-color: #b2551b;
+}
+
+.btn-volver:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  /* El mismo salto que hacen los títulos de sección en móvil */
+  .broma-texto {
+    font-size: 2rem;
+  }
+
+  .broma-video {
+    max-width: 260px;
+  }
+}
+
+/* Sin movimiento para quien lo haya pedido en su sistema */
+@media (prefers-reduced-motion: reduce) {
+  .btn-volver {
+    transition: none;
+  }
 }

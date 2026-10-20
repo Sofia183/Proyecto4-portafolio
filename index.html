@@ -1,17 +1,29 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portfolio de Sofía</title>
+  <title>Sofía Romucho — Frontend Developer & Web Product Specialist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Press Start 2P para titulares y botones, VT323 para texto corrido:
+       ambas son pixel, pero VT323 se lee bien en párrafos y la otra no. -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <script src="main.js" defer></script>
 </head>
 <body>
 
+<!-- Único h1 de la página. Oculto a la vista pero presente en el DOM,
+     así que buscadores y lectores de pantalla sí lo leen.
+     El nombre visible de la cabecera es el <p class="nombre-sofia">. -->
+<h1 class="sr-only">Sofía Romucho — Frontend Developer and Web Product Specialist in Barcelona, specializing in eCommerce and digital content strategy</h1>
+
 <header>
   <div class="cabecera-izquierda">
-    <img src="./assets/icono sr.png" alt="Logo de Sofía" class="logo" />
-    <span class="nombre-sofia">Sofía Romucho</span>
+    <img src="./assets/icono sr.png" alt="Sofía Romucho logo" class="logo" />
+    <!-- Marca de cabecera, no un encabezado de contenido: por eso es <p> -->
+  
   </div>
 
     <div class="menu-toggle">
@@ -23,21 +35,21 @@
   <nav class="cabecera-menu">
     <ul class="nav-links">
     <button class="close-menu">x</button>  
-      <li><a href="#sobre-mi">Sobre mí</a></li>
-      <li><a href="#proyectos">Proyectos</a></li>
-      <li><a href="#contacto">Contacto</a></li>
+      <li><a href="#sobre-mi">About me</a></li>
+      <li><a href="#proyectos">Projects</a></li>
+      <li><a href="#contacto">Contact</a></li>
     </ul>
   </nav>
 
 <div class="cabecera-derecha">
-  <a href="https://wa.me/tu-numero" target="_blank" aria-label="WhatsApp" class="icono-contacto">
-    <img src="./assets/icon0-whatsapp.png" alt="WhatsApp" width="24" height="24" />
+  <a href="https://wa.me/34695899486" target="_blank" aria-label="WhatsApp" class="icono-contacto">
+    <img src="./assets/icon0-whatsapp.webp" alt="WhatsApp" width="24" height="24" />
   </a>
-  <a href="https://www.behance.net/tuusuario" target="_blank" aria-label="Behance" class="icono-contacto">
-    <img src="./assets/icono-behance.png" alt="Behance" width="24" height="24" />
+  <a href="https://www.behance.net/gallery/140394457/Comunicacion-y-Creatividad" target="_blank" aria-label="Behance" class="icono-contacto">
+    <img src="./assets/icono-behance.webp" alt="Behance" width="24" height="24" />
   </a>
-  <a href="https://github.com/tuusuario" target="_blank" aria-label="GitHub" class="icono-contacto">
-    <img src="./assets/icone-github.png" alt="GitHub" width="28" height="28" />
+  <a href="https://github.com/Sofia183" target="_blank" aria-label="GitHub" class="icono-contacto">
+    <img src="./assets/icone-github.webp" alt="GitHub" width="28" height="28" />
   </a>
 </div>
 
@@ -45,19 +57,119 @@
 <main>
   <!-- Contenedor 1: Presentación -->
 <section id="presentacion">
-  <div class="texto-presentacion">
-    <h1>Comunico y Desarrollo</h1>
-    <p>Desarrolladora web en formación con pasión por crear código y conceptos.</p>
-  </div>
-  <div class="imagen-presentacion">
-    <img src="./assets/icono sr.png" alt="Foto de Sofía" />
-  </div>
+<video class="video-presentacion" autoplay muted loop playsinline preload="auto"
+       data-video-escritorio="./assets/hero%20welcome%20animation%20sr.mp4"
+       data-video-movil="./assets/hero-mobile.mp4"></video>
+
 </section>
 
   <!-- Contenedor 2: Sobre mí -->
   <section id="sobre-mi" class="contenedor">
-    <h2>Sobre mí</h2>
-    <p>Aquí va una pequeña rrollador va unafsdfds sdf sdf sd sdf.  sdfsdfsd pequeña bio, tus intereses y motivaciones como desarrolladora Aquí va una pequeña bio, tus intereses y motivaciones com[...]
+    <div class="sobre-mi-wrapper">
+
+      <div class="sobre-mi-texto">
+    <h2>About me</h2>
+    <!-- Términos con tarjeta informativa, al estilo de las vistas previas
+         de Wikipedia. Son <button> y no <a> porque la palabra en sí no
+         lleva a ninguna parte: solo abre la tarjeta. Así el teclado los
+         alcanza con el tabulador y un lector de pantalla los anuncia
+         correctamente.
+
+         El texto de cada tarjeta va en data-info.
+
+         "dark mode only" es el único distinto: además lleva data-enlace y
+         data-enlace-texto. Eso convierte en enlace de verdad el trozo de
+         texto indicado (aquí "click here") DENTRO de la tarjeta. Para
+         añadir otro término con enlace, basta con copiar esos dos
+         atributos. -->
+    <p>I started in <button type="button" class="termino-wiki" data-info="Integrated Communications and Media Production was the starting point, learning how messages, audiences, narratives and expressions are built, before taking it all digital.">communications</button>, moved through <button type="button" class="termino-wiki" data-info="The art of selling through form, where psychology, communication and expression converge. Understanding it digitally meant seeing it as one system: the message, the channel and the person receiving it, all connected.">marketing</button>, <button type="button" class="termino-wiki" data-info="Working with the Alliance Française was the first time work felt like more than work. Surrounded by meaning, questions and different kinds of answers, creating with purpose, and helping others create too. French culture taught me that form and content are never separate.">culture</button>, and even online betting until I realized what I actually wanted was to build. These days I combine <button type="button" class="termino-wiki" data-info="The system behind everything. Every tool learned, every platform managed and every decision made started making more sense once I understood the business logic underneath. It's not a skill you study, it's what connects all the others.">business vision</button> with <button type="button" class="termino-wiki" data-info="The moment I realised I could build what I was imagining. Still early, still learning but once that door opens, there’s no going back.">code</button>: I optimize <button type="button" class="termino-wiki" data-info="Through WooCommerce, Shopify and PrestaShop, came a strategic window into how digital markets actually work, product logic, conversion flow, catalogue structure. Strategy built from the inside out.">eCommerce</button>, and when something doesn't exist yet, <button type="button" class="termino-wiki" data-info="Full stack trained, communications-rooted. Once you know how things are built, the gap between idea and execution gets a lot shorter, and handing it off stops being the only option.">I build it myself</button> (with the help of a lot of coffee and the occasional 404 error).
+<br> <br>I left Lima for Barcelona looking for a bigger life, and I haven't stopped asking questions since, some with <button type="button" class="termino-wiki" data-info="I grew up reading Aesop, Voltaire, Dumas, Frankl, without really knowing why. Nova Acropolis just confirmed it, old ideas still explain everything.">philosophy</button>, others with <button type="button" class="termino-wiki" data-info="Before AI tools like ChatGPT, Lovable or Claude Code, building a website meant writing HTML by hand. I made one about Avril Lavigne around 2008, music included. The USB is gone, so you’ll have to take my word for it.">HTML</button>. If you're looking for someone who understands both the business side and the code editor (<button type="button" class="termino-wiki" data-info="If you want your screen background to switch from dark to light, click here." data-enlace="./light-mode.html" data-enlace-texto="click here">dark mode only</button>, please, my eyes have earned a break from the white sea of the internet), here I am.</p>
+
+        <div class="mas-preguntas">
+          <h3 class="mas-preguntas-titulo">People also ask</h3>
+
+          <details class="pregunta">
+            <summary>Why has she worked across so many different industries?</summary>
+            <p>Yes, it might look like I don't sit still. But digital skills don't need a fixed industry to make sense, they travel. Banking, culture, media, distribution, different products, same core: understand what a digital platform needs and make it work. The industries changed; my skill set only got sharper.</p>
+          </details>
+
+          <details class="pregunta">
+            <summary>Coffee or dark mode?</summary>
+            <p>Tough one! Dark mode, obviously. Coffee and white light might get me producing, dark mode is what gets me producing well.</p>
+          </details>
+
+          <details class="pregunta">
+            <summary>What's a project she's especially proud of?</summary>
+            <p>When the pandemic shut down every in-person event at the Alianza Francesa de Lima, the pressure and the pivot hit at the same time, and I had to manage that process while building it. Research, new strategy, entire events staged live on Zoom. The payoff: digital events that, for a while, drew bigger audiences than in-person ones ever did, several of them paid, and people still showed up.</p>
+          </details>
+
+          <details class="pregunta">
+            <summary>Why does she want to work fully remote?</summary>
+            <p>Remote work lets me keep sharpening my technical skills while exploring how other places do things differently. Same focus, just a bigger office. </p>
+          </details>
+        </div>
+      </div>
+
+      <aside class="ficha">
+        <h3 class="ficha-titulo">Sofía Romucho</h3>
+
+        <div class="ficha-foto">
+          <img src="./assets/sobre-mi.jpg" alt="Sofía Romucho" />
+        </div>
+
+        <h4 class="ficha-seccion">Personal information</h4>
+        <dl class="ficha-datos">
+          <div class="ficha-fila">
+            <dt>Nationality</dt>
+            <dd>Peruvian-Spanish</dd>
+          </div>
+          <div class="ficha-fila">
+            <dt>Based in</dt>
+            <dd>Barcelona, Spain</dd>
+          </div>
+          <div class="ficha-fila">
+            <dt>Languages</dt>
+            <dd>Spanish, English</dd>
+          </div>
+          <div class="ficha-fila">
+            <dt>Time zone</dt>
+            <dd>CET (UTC+1)</dd>
+          </div>
+        </dl>
+
+        <h4 class="ficha-seccion">Professional information</h4>
+        <dl class="ficha-datos">
+          <div class="ficha-fila">
+            <dt>Occupation</dt>
+            <dd>Web Product Specialist</dd>
+          </div>
+          <div class="ficha-fila">
+            <dt>Focus</dt>
+            <dd>eCommerce platforms & digital content strategy</dd>
+          </div>
+          <div class="ficha-fila">
+            <dt>Years of experience</dt>
+            <dd>10+ years</dd>
+          </div>
+          <div class="ficha-fila">
+            <dt>Stack</dt>
+            <dd>HTML5, CSS3, JavaScript, Python, MongoDB</dd>
+          </div>
+          <div class="ficha-fila">
+            <dt>Work mode</dt>
+            <dd>100% remote. Open to relocation</dd>
+          </div>
+          <div class="ficha-fila">
+            <dt>Links</dt>
+            <dd>
+              <a href="https://github.com/Sofia183" target="_blank">Descargar CV (ES)</a> ·
+              <a href="https://www.linkedin.com/in/sofia-romucho/" target="_blank">Download Resume (EN)</a> ·
+            </dd>
+          </div>
+        </dl>
+      </aside>
+
+    </div>
   </section>
 
   <!-- Contenedor de Logos -->
@@ -65,200 +177,129 @@
       <h2 class="titulo-skills">My Skills</h2>
   <div class="slider">
     <div class="slide-track">
-      <img src="./assets/Visual_Studio_Code_1.35_icon.png" alt="Logo 1" class="logo-slide" />
-      <img src="./assets/Adobe_Creative_Cloud_rainbow_icon.png" alt="Logo 2" class="logo-slide" />
-      <img src="./assets/phyton logo.png" alt="Logo 3" class="logo-slide" />
-      <img src="./assets/HTML5_logo_and_wordmark.png" alt="Logo 4" class="logo-slide" />
-      <img src="./assets/CSS3_logo_and_wordmark.png" alt="Logo 5" class="logo-slide" />
-      <!-- duplicamos para efecto continuo -->
-      <img src="./assets/wordpress logo.png" alt="Logo 1" class="logo-slide" />
-      <img src="./assets/figma logo.png" alt="Logo 2" class="logo-slide" />
-      <img src="./assets/prestashop_logo.jpeg" alt="Logo 3" class="logo-slide" />
-      <img src="./assets/HubSpot-Logo.png" alt="Logo 4" class="logo-slide" />
-      <img src="./assets/shopify logo.png" alt="Logo 5" class="logo-slide" />
-      <!--duplicamos -->
-           <img src="./assets/Visual_Studio_Code_1.35_icon.png" alt="Logo 1" class="logo-slide" />
-      <img src="./assets/Adobe_Creative_Cloud_rainbow_icon.png" alt="Logo 2" class="logo-slide" />
-      <img src="./assets/phyton logo.png" alt="Logo 3" class="logo-slide" />
-      <img src="./assets/HTML5_logo_and_wordmark.png" alt="Logo 4" class="logo-slide" />
-      <img src="./assets/CSS3_logo_and_wordmark.png" alt="Logo 5" class="logo-slide" /> 
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="contenedor-experiencia-estudios">
-<div class="tabs">
-  <button class="tab active" data-index="0">Experiencia</button>
-  <button class="tab" data-index="1">Estudios</button>
-</div>
-
-  <div class="slider-wrapper">
-    <div class="slider-contenido">
-      <div class="slide" id="Experiencias">
-        <h3>Experiencia</h3>
-        <p>Description of the functions you performed in your position.</p>
-        <h3>Experiencia</h3>
-        <p>Description of the functions you performed in your position.</p>
-      <h3>Experiencia</h3>
-        <p>Description of the functions you performed in your position.</p>
-    </div>
-      <div class="slide" id="Estudios">
-        <h3>Estudios</h3>
-        <p>Description of studies or training completed.</p>
-        <h3>Estudios</h3>
-        <p>Description of studies or training completed.</p>
-        <h3>Estudios</h3>
-        <p>Description of studies or training completed.</p>
+      <div class="logo-set" aria-hidden="true">
+        <img src="./assets/wordpress.webp" alt="" class="logo-slide" />
+        <img src="./assets/prestashop.webp" alt="" class="logo-slide" />
+        <img src="./assets/shopify.webp" alt="" class="logo-slide" />
+        <img src="./assets/semrush.webp" alt="" class="logo-slide" />
+        <img src="./assets/google-ads.webp" alt="" class="logo-slide" />
+        <img src="./assets/hubspot.webp" alt="" class="logo-slide" />
+        <img src="./assets/figma.webp" alt="" class="logo-slide" />
+        <img src="./assets/adobe-creative-cloud.webp" alt="" class="logo-slide" />
+        <img src="./assets/meta-business.webp" alt="" class="logo-slide" />
+        <img src="./assets/vscode.webp" alt="" class="logo-slide" />
+        <img src="./assets/vercel.webp" alt="" class="logo-slide" />
+        <img src="./assets/power-bi.webp" alt="" class="logo-slide" />
+        <img src="./assets/python.webp" alt="" class="logo-slide" />
+        <img src="./assets/javascript.webp" alt="" class="logo-slide" />
+        <img src="./assets/css3.webp" alt="" class="logo-slide" />
+        <img src="./assets/html5.webp" alt="" class="logo-slide" />
+        <img src="./assets/miro.webp" alt="" class="logo-slide" />
+        <img src="./assets/netlify.webp" alt="" class="logo-slide" />
+        <img src="./assets/git-and-github.webp" alt="" class="logo-slide" />
+        <img src="./assets/linux.webp" alt="" class="logo-slide" />
+        <img src="./assets/slack.webp" alt="" class="logo-slide" />
+        <img src="./assets/trello.webp" alt="" class="logo-slide" />
+        
       </div>
     </div>
-  </div>
   </div>
 </section>
 
   <!-- Contenedor 3: Proyectos -->
 <section id="proyectos" class="contenedor-proyectos">
-  <h1>My Projects</h1>
-  <p>Some things Ive built so far</p>
+  <h2>My Projects</h2>
+  <p>Some things I've built so far</p>
 
-  <div class="carousel-wrapper">
+<div class="carousel-wrapper">
 
     <div class="carousel">
       <div class="proyecto-card">
-        <img src="./assets/app1.jpg" alt="Proyecto 1" />
-        <h2>Nombre del Proyecto</h2>
+        <div class="proyecto-pantalla">
+          <img src="./assets/app1.jpg" alt="Proyecto 1" />
+        </div>
+        <h3>Guide to Restaurants</h3>
         <p>A travel app that simplifies planning, bookings, and alerts for a hassle-free experience.</p>
-        <a href="https://github.com/Sofia183/Proyecto3-pinterest" target="_blank" class="btn">Ver más</a>
+        <a href="https://github.com/Sofia183/Proyecto3-pinterest" target="_blank" class="btn">View project</a>
       </div>
 
       <!-- Duplica esto para los demás proyectos -->
       <div class="proyecto-card">
-        <img src="./assets/app2.jpg" alt="Proyecto 2" />
-        <h2>Nombre del Proyecto</h2>
+        <div class="proyecto-pantalla">
+          <img src="./assets/app2.jpg" alt="Proyecto 2" />
+        </div>
+        <h3>IMMOASSESSORA</h3>
         <p>A website for ice cream offering unique flavors and fast home delivery.</p>
-        <a href="#" class="btn">Ver más</a>
+        <a href="#" class="btn">View project</a>
       </div>
 
       <div class="proyecto-card">
-        <img src="./assets/app3.jpg" alt="Proyecto 3" />
-        <h2>Nombre del Proyecto</h2>
+        <div class="proyecto-pantalla">
+          <img src="./assets/app3.jpg" alt="Proyecto 3" />
+        </div>
+        <h3>Retro Games</h3>
         <p>An app for weather providing accurate forecasts and real-time updates.</p>
-        <a href="#" class="btn">Ver más</a>
+        <a href="#" class="btn">View project</a>
       </div>
 
-      <div class="proyecto-card">
-        <img src="./assets/app4.jpg" alt="Proyecto 4" />
-        <h2>Nombre del Proyecto</h2>
-        <p>Una app de viajes que simplifica la planificación, reservas y alertas para una experiencia sin complicaciones.</p>
-        <a href="#" class="btn">Ver más</a>
+      <!-- Las dos últimas tarjetas son proyectos aún sin publicar:
+           en vez de contenido de relleno muestran una pantalla de carga. -->
+      <div class="proyecto-card proyecto-card-cargando">
+        <div class="pantalla-carga">
+          <p class="texto-carga">LOADING</p>
+          <div class="barra-carga"><span></span></div>
+          <p class="nota-carga">NEW PROJECT</p>
+        </div>
       </div>
 
-      <div class="proyecto-card">
-        <img src="./assets/app5.jpg" alt="Proyecto 5" />
-        <h2>Nombre del Proyecto</h2>
-        <p>An app for weather providing accurate forecasts and real-time updates.</p>
-        <a href="#" class="btn">Ver más</a>
+      <div class="proyecto-card proyecto-card-cargando">
+        <div class="pantalla-carga">
+          <p class="texto-carga">LOADING</p>
+          <div class="barra-carga"><span></span></div>
+          <p class="nota-carga">NEW PROJECT</p>
+        </div>
       </div>
     </div>
 
   <!-- Flechas del carrusel -->
-  <button class="arrow left">&#8249;</button>
-  <button class="arrow right">&#8250;</button>
+  <button class="arrow left" aria-label="Previous project">&#8249;</button>
+  <button class="arrow right" aria-label="Next project">&#8250;</button>
   </div>
 </section>
 
-  <!-- Contenedor 5: Contacto -->
-  <section id="contacto" class="contenedor-contacto">
-  <div class="contacto-wrapper">
+  <!-- Contenedor final: llamada a la acción.
+       Lleva id="contacto" para que el enlace "Contact" del menú vuelva a
+       funcionar (la antigua sección de contacto ya no existe). -->
+  <section id="contacto" class="contenedor-hire">
+    <h2 class="sr-only">Contact</h2>
 
-    <!-- Izquierda: Título, párrafo y botones de asunto -->
-    <div class="contacto-izquierda">
-      <h2>¿En qué puedo ayudarte?</h2>
-      <p>Elige el motivo de tu mensaje y completa el formulario para ponerte en contacto conmigo. ¡Te responderé lo antes posible!</p>
-
-      <div class="asuntos">
-  <button class="btn-asunto" data-asunto="Colaboración">Colaboración</button>
-  <button class="btn-asunto" data-asunto="Desarrollo web">Desarrollo web</button>
-  <button class="btn-asunto" data-asunto="Rediseño web">Rediseño web</button>
-  <button class="btn-asunto" data-asunto="Asesoría técnica">Asesoría técnica</button>
-  <button class="btn-asunto" data-asunto="Otro">Otro</button>
-      </div>
-    </div>
-
-    <!-- Derecha: Formulario -->
-    <div class="contacto-derecha">
-      <form class="formulario-contacto">
-        <input type="hidden" name="asunto" id="asunto-input">
-
-        <input type="text" name="nombre" placeholder="Nombre" required />
-        <input type="email" name="correo" placeholder="Correo electrónico" required />
-        <textarea name="mensaje" rows="5" placeholder="Mensaje" required></textarea>
-        <button type="submit" class="btn-enviar">Enviar</button>
-      </form>
-
-      <!-- Iconos sociales debajo del formulario -->
-      <div class="iconos-sociales">
-        <a href="https://instagram.com/tuusuario" target="_blank">
-          <img src="./assets/linkedin logo.webp" alt="Instagram" width="24" height="24" />
-        </a>
-        <a href="https://linkedin.com/in/tuusuario" target="_blank">
-          <img src="./assets/instagram-new.png" alt="LinkedIn" width="24" height="24" />
-        </a>
-      </div>
-    </div>
-
-  </div>
-</section>
+    <!-- Es un <a> y no un <button> porque su función es navegar (abrir el
+         chat), no ejecutar una acción dentro de la página. -->
+    <a class="hire-btn"
+       href="https://wa.me/34695899486"
+       target="_blank"
+       rel="noopener">
+      <img src="./assets/hire me botton.png" alt="Hire me" width="1812" height="868" />
+    </a>
+  </section>
 
 </main>
 
-  </main>
-
   <footer>
-    <p>© 2025 Designed and build by Me</p>
+    <!-- Llevan la clase .icono-contacto, la misma que los iconos de la
+         cabecera: así heredan el tamaño y el efecto de color al pasar el
+         ratón sin repetir una sola línea de CSS. -->
+    <div class="iconos-sociales">
+      <a href="https://www.instagram.com/sofiaromucho" target="_blank" rel="noopener" aria-label="Instagram" class="icono-contacto">
+        <img src="./assets/logo-instagram.webp" alt="Instagram" width="512" height="512" />
+      </a>
+      <a href="https://www.linkedin.com/in/sofia-romucho/" target="_blank" rel="noopener" aria-label="LinkedIn" class="icono-contacto">
+        <img src="./assets/logo-linkedin.webp" alt="LinkedIn" width="512" height="512" />
+      </a>
+    </div>
+
+    <p>© 2026 Designed and built by Me</p>
   </footer>
-</body>
-<script src="main.js"></script>
-  <script>
-  const carousel = document.querySelector('.carousel');
-  const leftArrow = document.querySelector('.arrow.left');
-  const rightArrow = document.querySelector('.arrow.right');
-
-  function getScrollAmount() {
-    const width = window.innerWidth;
-    if (width <= 768) {
-      return carousel.offsetWidth; // móvil: 1 tarjeta
-    } else {
-      return carousel.offsetWidth / 3; // escritorio: 3 tarjetas
-    }
-  }
-
-  leftArrow.addEventListener('click', () => {
-    carousel.scrollBy({
-      left: -getScrollAmount(),
-      behavior: 'smooth'
-    });
-  });
-
-  rightArrow.addEventListener('click', () => {
-    carousel.scrollBy({
-      left: getScrollAmount(),
-      behavior: 'smooth'
-    });
-  });
-
-    const botonesAsunto = document.querySelectorAll('.btn-asunto');
-  const inputAsunto = document.getElementById('asunto-input');
-
-  botonesAsunto.forEach(boton => {
-    boton.addEventListener('click', () => {
-      inputAsunto.value = boton.getAttribute('data-asunto');
-
-      // Marcar visualmente el botón seleccionado
-      botonesAsunto.forEach(b => b.classList.remove('activo'));
-      boton.classList.add('activo');
-    });
-  });
-</script>
+  
 </body>
 </html>

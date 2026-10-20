@@ -1,3 +1,41 @@
+// Sirve el video vertical en móvil y el horizontal en escritorio.
+// Solo se descarga el que se usa.
+const videoHero = document.querySelector('.video-presentacion');
+if (videoHero) {
+  const consultaMovil = window.matchMedia('(max-width: 768px)');
+  const seccionHero = videoHero.closest('#presentacion');
+  let fuenteActual = null;
+
+  function cargarVideoHero() {
+    const fuente = consultaMovil.matches
+      ? videoHero.dataset.videoMovil
+      : videoHero.dataset.videoEscritorio;
+
+    if (fuente === fuenteActual) return;
+    fuenteActual = fuente;
+
+    videoHero.src = fuente;
+    videoHero.load();
+    // autoplay puede rechazarse si el navegador aún no permite reproducir
+    videoHero.play().catch(() => {});
+  }
+
+  // Si el video móvil todavía no existe, usamos el horizontal completo
+  // (sin recortar) en lugar de dejar el hero en negro.
+  videoHero.addEventListener('error', () => {
+    if (fuenteActual !== videoHero.dataset.videoMovil) return;
+    seccionHero.classList.add('hero-sin-version-movil');
+    fuenteActual = videoHero.dataset.videoEscritorio;
+    videoHero.src = fuenteActual;
+    videoHero.load();
+    videoHero.play().catch(() => {});
+  });
+
+  cargarVideoHero();
+  consultaMovil.addEventListener('change', cargarVideoHero);
+}
+
+
 document.querySelectorAll('a[href^="#"]').forEach(enlace => {
   enlace.addEventListener('click', function (e) {
     e.preventDefault();
@@ -33,33 +71,282 @@ if (toggleBtn && navLinks && closeBtn) {
 
 
 
-const tabs = document.querySelectorAll('.tab');
-const slider = document.querySelector('.slider-contenido');
+  const carousel = document.querySelector('.carousel');
+  const leftArrow = document.querySelector('.arrow.left');
+  const rightArrow = document.querySelector('.arrow.right');
 
-if (tabs.length && slider) {
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      const index = tab.getAttribute('data-index');
-      tabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      slider.style.transform = `translateX(-${index * 100}%)`;
+  // Distancia real entre el borde de una tarjeta y el de la siguiente.
+  // Se mide en vivo en vez de calcularla como offsetWidth/3 porque las
+  // tarjetas van escaladas: el paso real es de 427px y el calculado era de
+  // 402px, así que el carrusel se descuadraba 25px en cada clic. Antes no
+  // se notaba porque el scroll-snap lo recolocaba; ahora el snap está
+  // desactivado en escritorio y el paso tiene que ser exacto.
+  function getScrollAmount() {
+    const tarjetas = carousel.querySelectorAll('.proyecto-card');
+    if (tarjetas.length < 2) return carousel.clientWidth;
+    return tarjetas[1].getBoundingClientRect().left
+         - tarjetas[0].getBoundingClientRect().left;
+  }
+
+  leftArrow.addEventListener('click', () => {
+    carousel.scrollBy({
+      left: -getScrollAmount(),
+      behavior: 'smooth'
     });
   });
-}
-document.querySelectorAll('.tab').forEach((tab) => {
-  tab.addEventListener('click', () => {
 
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
-
-
-    const index = parseInt(tab.getAttribute('data-index'));
-
-
-    const sliderContenido = document.querySelector('.slider-contenido');
-    sliderContenido.style.transform = `translateX(-${index * 50}%)`;
+  rightArrow.addEventListener('click', () => {
+    carousel.scrollBy({
+      left: getScrollAmount(),
+      behavior: 'smooth'
+    });
   });
-});
+
+    const botonesAsunto = document.querySelectorAll('.btn-asunto');
+  const inputAsunto = document.getElementById('asunto-input');
+
+  botonesAsunto.forEach(boton => {
+    boton.addEventListener('click', () => {
+      inputAsunto.value = boton.getAttribute('data-asunto');
+
+      // Marcar visualmente el botón seleccionado
+      botonesAsunto.forEach(b => b.classList.remove('activo'));
+      boton.classList.add('activo');
+    });
+  });
+
+/* ============================================================
+   CURSOR ANIMADO DE LA SECCIÓN "HIRE ME"
+
+   El cursor de CSS (cursor: url(...)) solo admite una imagen fija: ni
+   siquiera un GIF se anima, el navegador se queda con el primer fotograma.
+   Para que el dedo se mueva hay que ocultar el cursor real y dibujar uno
+   falso, que al ser un elemento normal del DOM sí se puede animar.
+
+   Se construye desde JavaScript a propósito: si el JS no carga, el CSS
+   deja el cursor estático de siempre y no se queda nadie sin puntero.
+   ============================================================ */
+const seccionHire = document.querySelector('.contenedor-hire');
+// (pointer: fine) = hay ratón de verdad. En pantallas táctiles no hay
+// cursor que sustituir, así que ahí no se monta nada.
+const hayRaton = window.matchMedia('(pointer: fine)').matches;
+
+if (seccionHire && hayRaton) {
+  const cursorFalso = document.createElement('div');
+  cursorFalso.className = 'cursor-mano';
+  // aria-hidden: es pura decoración, un lector de pantalla no debe leerlo
+  cursorFalso.setAttribute('aria-hidden', 'true');
+
+  const manoImg = document.createElement('img');
+  manoImg.src = './assets/cursor.png';
+  manoImg.alt = '';
+  cursorFalso.appendChild(manoImg);
+  document.body.appendChild(cursorFalso);
+
+  // Avisa al CSS de que ya puede ocultar el cursor real: hasta este punto
+  // seguía estando el de respaldo.
+  seccionHire.classList.add('con-cursor-propio');
+
+  // Punto caliente: el píxel de la imagen que hace de "punta". Son los
+  // mismos 21 y 6 que usaba el cursor de CSS, convertidos a proporción
+  // para que sigan cuadrando si se cambia el tamaño en el CSS.
+  const PUNTA_X = 21 / 128;
+  const PUNTA_Y = 6 / 128;
+
+  let pendiente = null;
+
+  function colocar(e) {
+    // requestAnimationFrame: agrupa los movimientos y los pinta una vez
+    // por fotograma, en lugar de recalcular en cada evento del ratón.
+    if (pendiente) cancelAnimationFrame(pendiente);
+    pendiente = requestAnimationFrame(() => {
+      const lado = cursorFalso.offsetWidth;
+      const x = e.clientX - lado * PUNTA_X;
+      const y = e.clientY - lado * PUNTA_Y;
+      // translate3d en vez de left/top: el navegador lo resuelve en la
+      // tarjeta gráfica y el movimiento va mucho más suave.
+      cursorFalso.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    });
+  }
+
+  seccionHire.addEventListener('mouseenter', () => {
+    cursorFalso.classList.add('visible');
+  });
+
+  seccionHire.addEventListener('mousemove', colocar);
+
+  seccionHire.addEventListener('mouseleave', () => {
+    cursorFalso.classList.remove('visible');
+  });
+}
 
 
+/* ============================================================
+   VISTAS PREVIAS DE LOS TÉRMINOS, AL ESTILO DE WIKIPEDIA
 
+   Se crea UNA sola tarjeta y se reutiliza para todos los términos: el
+   texto se saca del atributo data-info del término que se esté señalando.
+   Crear una tarjeta por término llenaría el DOM de elementos ocultos.
+   ============================================================ */
+const terminosWiki = document.querySelectorAll('.termino-wiki');
+
+if (terminosWiki.length) {
+  const tarjeta = document.createElement('div');
+  tarjeta.className = 'tarjeta-wiki';
+  tarjeta.setAttribute('role', 'tooltip');
+  tarjeta.id = 'tarjeta-wiki';
+  const parrafo = document.createElement('p');
+  tarjeta.appendChild(parrafo);
+  document.body.appendChild(tarjeta);
+
+  const RETARDO = 300;   // ms antes de aparecer, para no saltar al pasar de largo
+  const SEPARACION = 10; // hueco entre la palabra y la tarjeta
+  // Margen para llevar el ratón desde la palabra hasta la tarjeta sin que se
+  // cierre por el camino. Solo hace falta en las tarjetas que llevan enlace.
+  const GRACIA = 250;
+  let temporizador = null;
+  let temporizadorCierre = null;
+  let terminoActivo = null;
+  let enlaceTarjeta = null;
+
+  function colocar(termino) {
+    const r = termino.getBoundingClientRect();
+    // scrollX/scrollY convierten coordenadas de ventana a coordenadas de
+    // página, que es lo que necesita un elemento 'absolute' colgado de body.
+    const anchoTarjeta = tarjeta.offsetWidth;
+    const altoTarjeta = tarjeta.offsetHeight;
+
+    // Horizontal: alineada al inicio de la palabra, pero sin salirse por
+    // la derecha ni por la izquierda de la ventana.
+    let x = r.left + window.scrollX;
+    const limiteDerecho = window.scrollX + document.documentElement.clientWidth - anchoTarjeta - 16;
+    if (x > limiteDerecho) x = limiteDerecho;
+    if (x < window.scrollX + 16) x = window.scrollX + 16;
+
+    // Vertical: debajo de la palabra; si no cabe, encima.
+    let y = r.bottom + window.scrollY + SEPARACION;
+    const espacioDebajo = window.innerHeight - r.bottom;
+    if (espacioDebajo < altoTarjeta + SEPARACION) {
+      y = r.top + window.scrollY - altoTarjeta - SEPARACION;
+    }
+
+    tarjeta.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
+
+  /* Vacía la tarjeta y la vuelve a rellenar con el texto del término.
+
+     Si el término trae data-enlace, el trozo de texto que indique
+     data-enlace-texto deja de ser texto plano y se convierte en un enlace
+     de verdad. Se busca el trozo dentro de data-info en lugar de partir el
+     texto en dos atributos: así el texto se lee entero y seguido en el HTML
+     y la puntuación de alrededor no se pierde. */
+  function rellenar(termino) {
+    const texto = termino.dataset.info || '';
+    const destino = termino.dataset.enlace;
+    const textoEnlace = termino.dataset.enlaceTexto;
+
+    parrafo.textContent = '';
+    enlaceTarjeta = null;
+
+    const corte = destino && textoEnlace ? texto.indexOf(textoEnlace) : -1;
+
+    if (corte === -1) {
+      parrafo.textContent = texto;
+      // Sin enlace, la tarjeta vuelve a ser "intangible" al ratón.
+      tarjeta.classList.remove('interactiva');
+      return;
+    }
+
+    parrafo.append(texto.slice(0, corte));
+    const enlace = document.createElement('a');
+    enlace.href = destino;
+    enlace.textContent = textoEnlace;
+    // Si el ratón sale del enlace hacia fuera, la tarjeta se cierra como
+    // cualquier otra; el margen de gracia evita que se cierre de golpe.
+    enlace.addEventListener('blur', ocultarConGracia);
+    parrafo.append(enlace, texto.slice(corte + textoEnlace.length));
+
+    enlaceTarjeta = enlace;
+    // Con enlace dentro, la tarjeta TIENE que recibir clics.
+    tarjeta.classList.add('interactiva');
+  }
+
+  function mostrar(termino) {
+    clearTimeout(temporizadorCierre);
+    terminoActivo = termino;
+    rellenar(termino);
+    termino.setAttribute('aria-describedby', 'tarjeta-wiki');
+    // Se coloca con la tarjeta ya medible (visibility oculta aún no da
+    // medidas fiables), por eso primero se hace visible y luego se sitúa.
+    tarjeta.classList.add('visible');
+    colocar(termino);
+  }
+
+  function ocultar() {
+    clearTimeout(temporizador);
+    clearTimeout(temporizadorCierre);
+    tarjeta.classList.remove('visible');
+    if (terminoActivo) {
+      terminoActivo.removeAttribute('aria-describedby');
+      terminoActivo = null;
+    }
+  }
+
+  /* Cierre con margen. En una tarjeta normal no hay nada que alcanzar, así
+     que se cierra al instante. En una con enlace hay que dar tiempo a cruzar
+     el hueco de 10px que la separa de la palabra: si el ratón llega a la
+     tarjeta, su mouseenter cancela este cierre. */
+  function ocultarConGracia() {
+    if (!tarjeta.classList.contains('interactiva')) {
+      ocultar();
+      return;
+    }
+    clearTimeout(temporizadorCierre);
+    temporizadorCierre = setTimeout(ocultar, GRACIA);
+  }
+
+  tarjeta.addEventListener('mouseenter', () => clearTimeout(temporizadorCierre));
+  tarjeta.addEventListener('mouseleave', ocultar);
+
+  terminosWiki.forEach(termino => {
+    termino.addEventListener('mouseenter', () => {
+      clearTimeout(temporizador);
+      temporizador = setTimeout(() => mostrar(termino), RETARDO);
+    });
+
+    termino.addEventListener('mouseleave', ocultarConGracia);
+
+    // El teclado no espera: al tabular hasta el término se ve al momento.
+    termino.addEventListener('focus', () => mostrar(termino));
+    termino.addEventListener('blur', ocultarConGracia);
+
+    // La tarjeta vive al final del <body>, así que el tabulador NO entra en
+    // ella de forma natural: saltaría al siguiente término y el enlace
+    // quedaría fuera del alcance de quien no usa ratón. Aquí se desvía el
+    // Tab a mano cuando la tarjeta abierta tiene enlace.
+    termino.addEventListener('keydown', e => {
+      if (e.key !== 'Tab' || e.shiftKey) return;
+      if (terminoActivo !== termino || !enlaceTarjeta) return;
+      e.preventDefault();
+      clearTimeout(temporizadorCierre);
+      enlaceTarjeta.focus();
+    });
+
+    // En pantallas táctiles no existe el "pasar el cursor", así que el
+    // toque abre y cierra la tarjeta.
+    termino.addEventListener('click', e => {
+      e.preventDefault();
+      if (terminoActivo === termino) ocultar();
+      else { clearTimeout(temporizador); mostrar(termino); }
+    });
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') ocultar();
+  });
+
+  // Al hacer scroll o cambiar el tamaño, la palabra se mueve: o se
+  // recoloca la tarjeta o se cierra. Cerrar es menos mareante.
+  window.addEventListener('scroll', () => { if (terminoActivo) ocultar(); }, { passive: true });
+  window.addEventListener('resize', () => { if (terminoActivo) ocultar(); });
+}
