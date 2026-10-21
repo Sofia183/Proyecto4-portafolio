@@ -318,9 +318,24 @@ body {
   top: 0;
   left: 0;
   z-index: 500;
-  width: 340px;
+  /* 340px -> 440px. Lo subí porque ahora entra una imagen de 150px a la
+     izquierda: con los 340 de antes, al texto le quedaban 150px de ancho
+     y la tarjeta más larga ("culture") pasaba de 7 a 14 líneas. Medido en
+     el navegador, no a ojo. Con 440 se queda en 10. */
+  width: 440px;
   max-width: calc(100vw - 32px);
   padding: 20px 22px;
+
+  /* Dos columnas: el texto a la izquierda y la imagen a la derecha.
+     El orden lo marca el HTML, y lo monta main.js poniendo la imagen
+     DESPUÉS del párrafo.
+
+     align-items: center centra la imagen respecto al alto del texto. Si
+     fuera flex-start se pegaría arriba, y si fuera stretch se estiraría
+     deformándose. */
+  display: flex;
+  align-items: center;
+  gap: 16px;
   /* Bordes curvos para que resulte más amable a la vista */
   border-radius: 18px;
 
@@ -363,6 +378,49 @@ body {
 
 .tarjeta-wiki p {
   margin: 0;
+  /* min-width: 0 en un hijo flex no es opcional: por defecto una columna
+     flexible se niega a encogerse por debajo del ancho de su palabra más
+     larga, y una URL o una palabra larga desbordaría la tarjeta. */
+  min-width: 0;
+}
+
+/* La imagen de referencia de cada término.
+
+   Ancho fijo, alto libre: la imagen se ve ENTERA, con la proporción que
+   traiga el archivo. Es la opción que elegiste. Si en su lugar pusiera
+   un alto fijo de 150px, una imagen apaisada como la de communications
+   (378x300) perdería un 21% por los lados.
+   La contrapartida es que las tarjetas no miden todas lo mismo de alto,
+   según sea la imagen más o menos alargada.
+
+   flex-shrink: 0 impide que la columna de la imagen se estreche para
+   dejar sitio al texto; sin esto, con un texto largo la imagen se
+   aplastaría. */
+.tarjeta-wiki-img {
+  display: block;
+  flex-shrink: 0;
+  width: 150px;
+  height: auto;
+  border-radius: 8px;
+  /* El mismo borde tenue que el canto de la tarjeta, para que la imagen
+     no quede flotando suelta sobre el cristal. */
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* En pantallas estrechas no caben dos columnas: la tarjeta mide como
+   mucho el ancho de la ventana menos 32px, y a 375px eso deja 133px para
+   el texto. Aquí la imagen se pone encima y el texto debajo.
+   (Esto es solo para que no se rompa; el pop-up de móvil que comentaste
+   sigue pendiente.) */
+@media (max-width: 560px) {
+  .tarjeta-wiki {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .tarjeta-wiki-img {
+    width: 120px;
+  }
 }
 
 /* Excepción: una tarjeta que lleva un enlace dentro SÍ tiene que recibir
@@ -1626,11 +1684,85 @@ footer {
   border-radius: 8px;
 }
 
-/* Mismo tamaño y mismo morado que los títulos de sección de index.html */
-.broma-texto {
-  margin: 0 0 32px;
+/* --- El error 404 --- */
+
+/* "ERROR 404": el titular.
+
+   Tipografía: 'Press Start 2P', la MISMA que ya usan los títulos de las
+   tarjetas de proyecto y el texto "LOADING". No traigo ninguna fuente
+   nueva; ya se carga en el <head> de esta página.
+
+   Color: blanco, como pediste. Sobre negro da 21:1 de contraste, el
+   máximo posible.
+
+   text-shadow: es el detalle con el que te quería sorprender. Son dos
+   copias del texto, una magenta 2px a la derecha y una cian 2px a la
+   izquierda. Imita la "mala convergencia" de los monitores CRT viejos,
+   cuando los tres cañones de color no acertaban en el mismo punto y las
+   letras salían con los bordes de colores. Si no te gusta, borra solo
+   estas tres líneas: el resto no depende de ellas. */
+.broma-404 {
+  margin: 0 0 14px;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
   font-size: 2.5rem;
+  line-height: 1.3;
+  color: #ffffff;
+  text-shadow:
+     2px 0 0 rgba(255, 0, 90, 0.55),
+    -2px 0 0 rgba(0, 200, 255, 0.45);
+}
+
+/* "LIGHT MODE NOT FOUND": misma tipografía, más pequeña, como pediste.
+
+   2,5rem -> 1,15rem.
+
+   El lila es #874b8f, el que elegiste: es el mismo del título "About me"
+   (línea 260). Sobre negro da 3,43:1 de contraste.
+
+   letter-spacing porque esta fuente en tamaño pequeño se lee mejor algo
+   más separada (el mismo recurso que usa .nota-carga en las tarjetas de
+   proyecto). */
+.broma-404-sub {
+  margin: 0 0 26px;
+  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-size: 1.15rem;
+  line-height: 1.8;
+  letter-spacing: 2px;
   color: #874b8f;
+}
+
+/* La nota del chiste, con la tipografía de About me, como pediste.
+
+   Aquí NO hay font-family. No es un olvido: la tipografía de About me es
+   la 'sans-serif' que lleva el <body> del sitio (míralo en la línea 12),
+   no una fuente cargada aparte. Si no declaro nada, este párrafo la
+   hereda, que es exactamente lo que quieres. Declarar
+   "font-family: sans-serif" daría el mismo resultado, pero así, el día
+   que cambies la fuente del body, esta nota cambia con ella sola.
+
+   El tamaño baja de 1,35rem a 1rem. Esto sí es un cambio que no pediste
+   y te lo explico: 1,35rem estaba calculado para VT323, que dibuja las
+   letras muy pequeñas dentro de su espacio. La sans-serif las dibuja
+   mucho más grandes, así que al mismo 1,35rem la nota salía más grande
+   que el propio "LIGHT MODE NOT FOUND" y dejaba de parecer una nota.
+   Con 1rem se ve del mismo tamaño que antes. Si la quieres más grande,
+   cambia solo este número (los párrafos de About me van a 1,25rem).
+
+   El color sigue siendo el gris #9a9a9a, y encima lleva la transparencia
+   que pediste: opacity 0.8, o sea que deja pasar un 20% del fondo negro.
+   El resultado en pantalla equivale a un #7b7b7b, que sobre negro da
+   4,96:1 de contraste. 0,8 es el punto más bajo al que puedo bajarlo sin
+   saltarme el mínimo de accesibilidad (en 0,75 se queda en 4,46:1).
+   Si la quieres más transparente o menos, cambia solo ese número.
+
+   Ya no hay max-width ni text-wrap aquí: el corte de línea lo manda el
+   <br /> del HTML, que es exactamente donde lo pediste. */
+.broma-nota {
+  margin: 0 0 32px;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #9a9a9a;
+  opacity: 0.8;
 }
 
 /* Mismo molde que el botón de enviar del formulario (esquinas de 8px,
@@ -1673,10 +1805,22 @@ footer {
   outline-offset: 3px;
 }
 
+/* 'Press Start 2P' es una fuente de ancho fijo y muy ancha: cada letra
+   ocupa casi un cuadrado entero. "ERROR 404" son 9 caracteres, así que a
+   2,5rem mide unos 360px, y en una pantalla de 320px no cabría. Por eso
+   baja de tamaño en móvil; no es estética, es que si no, se sale. */
 @media (max-width: 768px) {
-  /* El mismo salto que hacen los títulos de sección en móvil */
-  .broma-texto {
-    font-size: 2rem;
+  .broma-404 {
+    font-size: 1.75rem;
+  }
+
+  .broma-404-sub {
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+  }
+
+  .broma-nota {
+    font-size: 0.95rem;
   }
 
   .broma-video {

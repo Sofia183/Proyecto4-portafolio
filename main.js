@@ -199,6 +199,26 @@ if (terminosWiki.length) {
   tarjeta.appendChild(parrafo);
   document.body.appendChild(tarjeta);
 
+  /* La imagen de referencia. Se crea UNA sola, igual que la tarjeta, y se
+     le va cambiando el src. No se mete en el DOM todavía: solo entra en
+     las tarjetas que traen data-imagen ("dark mode only" no la lleva).
+
+     alt vacío a propósito: la imagen ilustra lo que el texto de al lado ya
+     cuenta. Un alt que repitiera el concepto haría que un lector de
+     pantalla dijera lo mismo dos veces. */
+  const imagen = document.createElement('img');
+  imagen.className = 'tarjeta-wiki-img';
+  imagen.alt = '';
+  /* Aquí NO se le ponen los atributos width y height.
+     Los tenía, pero con el alto libre estorban: el navegador deduce la
+     proporción de esos dos números y reservaría un cuadrado hasta que el
+     archivo cargara, que es justo lo que ya no queremos. El ancho lo pone
+     el CSS y el alto lo decide la propia imagen. */
+  /* Si el archivo no existe o no carga, la imagen se quita y la tarjeta se
+     queda como estaba antes, solo con texto. Sin esto saldría el icono de
+     imagen rota. */
+  imagen.addEventListener('error', () => imagen.remove());
+
   const RETARDO = 300;   // ms antes de aparecer, para no saltar al pasar de largo
   const SEPARACION = 10; // hueco entre la palabra y la tarjeta
   // Margen para llevar el ratón desde la palabra hasta la tarjeta sin que se
@@ -248,6 +268,17 @@ if (terminosWiki.length) {
     parrafo.textContent = '';
     enlaceTarjeta = null;
 
+    // La imagen: entra si el término trae data-imagen, y se va si no.
+    // append y no prepend para que quede DESPUÉS del párrafo, es decir, a
+    // la derecha, que es el orden en el que la coloca el flex de la tarjeta.
+    const rutaImagen = termino.dataset.imagen;
+    if (rutaImagen) {
+      imagen.src = rutaImagen;
+      if (!imagen.isConnected) tarjeta.append(imagen);
+    } else {
+      imagen.remove();
+    }
+
     const corte = destino && textoEnlace ? texto.indexOf(textoEnlace) : -1;
 
     if (corte === -1) {
@@ -282,8 +313,21 @@ if (terminosWiki.length) {
     colocar(termino);
   }
 
-  function ocultar() {
+  /* Cancela una tarjeta que está programada para abrirse pero todavía no
+     se ha abierto.
+
+     Está separada de ocultar() A PROPÓSITO, y aquí estaba el fallo: antes
+     ocultar() cancelaba la apertura pendiente siempre. Pero ocultar()
+     también se ejecuta con retraso, 250ms después de salir de una tarjeta
+     con enlace, y para entonces el ratón puede estar ya sobre OTRA
+     palabra. Esa nueva apertura no es asunto de ese cierre: cancelarla
+     dejaba la pantalla sin ninguna tarjeta.
+     Se reproducía pasando de "dark mode only" a cualquier otra palabra. */
+  function cancelarApertura() {
     clearTimeout(temporizador);
+  }
+
+  function ocultar() {
     clearTimeout(temporizadorCierre);
     tarjeta.classList.remove('visible');
     if (terminoActivo) {
@@ -297,6 +341,11 @@ if (terminosWiki.length) {
      el hueco de 10px que la separa de la palabra: si el ratón llega a la
      tarjeta, su mouseenter cancela este cierre. */
   function ocultarConGracia() {
+    // Salir de la palabra sí anula su propia apertura pendiente: si has
+    // pasado por encima de refilón, la tarjeta no debe llegar a abrirse.
+    // Esto es inmediato, así que aquí no hay ambigüedad posible.
+    cancelarApertura();
+
     if (!tarjeta.classList.contains('interactiva')) {
       ocultar();
       return;
@@ -310,7 +359,7 @@ if (terminosWiki.length) {
 
   terminosWiki.forEach(termino => {
     termino.addEventListener('mouseenter', () => {
-      clearTimeout(temporizador);
+      cancelarApertura();
       temporizador = setTimeout(() => mostrar(termino), RETARDO);
     });
 
@@ -337,16 +386,18 @@ if (terminosWiki.length) {
     termino.addEventListener('click', e => {
       e.preventDefault();
       if (terminoActivo === termino) ocultar();
-      else { clearTimeout(temporizador); mostrar(termino); }
+      else { cancelarApertura(); mostrar(termino); }
     });
   });
 
+  // Escape cierra la tarjeta abierta Y anula la que estuviera a punto de
+  // abrirse: si no, volvería a aparecer sola 300ms después.
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') ocultar();
+    if (e.key === 'Escape') { cancelarApertura(); ocultar(); }
   });
 
   // Al hacer scroll o cambiar el tamaño, la palabra se mueve: o se
   // recoloca la tarjeta o se cierra. Cerrar es menos mareante.
-  window.addEventListener('scroll', () => { if (terminoActivo) ocultar(); }, { passive: true });
-  window.addEventListener('resize', () => { if (terminoActivo) ocultar(); });
+  window.addEventListener('scroll', () => { cancelarApertura(); if (terminoActivo) ocultar(); }, { passive: true });
+  window.addEventListener('resize', () => { cancelarApertura(); if (terminoActivo) ocultar(); });
 }

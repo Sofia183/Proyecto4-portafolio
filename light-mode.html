@@ -40,11 +40,26 @@
        aria-hidden: es decorativo. Quien use lector de pantalla ya recibe
        el chiste por el texto de abajo. -->
   <video class="broma-video"
-         src="./assets/gif_joke.mp4"
+         src="./assets/gif_michijoke.mp4"
          autoplay muted loop playsinline
          aria-hidden="true"></video>
 
-  <h2 class="broma-texto">jiji it's a joke</h2>
+  <!-- El mensaje, montado como la pantalla de error de un monitor viejo:
+         - El h2 es el titular grande. Va con la tipografía de píxeles del
+           sitio ('Press Start 2P', la misma de los títulos de proyecto).
+         - El párrafo de debajo usa ESA MISMA tipografía, solo más pequeña,
+           como pediste. Es un <p> y no un <h3> a propósito: no abre una
+           sección nueva, es la segunda línea del mismo mensaje.
+         - La nota de abajo es el chiste, en la otra tipografía retro del
+           sitio ('VT323') y en gris, para que se lea como una nota al pie
+           y no compita con el error. -->
+  <h2 class="broma-404">404 ERROR</h2>
+  <p class="broma-404-sub">LIGHT MODE NOT FOUND</p>
+  <!-- El <br /> parte la frase en dos líneas fijas, en el sitio que
+       pediste. Es un corte que forma parte del texto, no del diseño: la
+       segunda frase siempre empieza en "Nice try!", mida lo que mida la
+       pantalla. -->
+  <p class="broma-nota">Hihi It's a joke<br />Nice try! This site only does dark mode.</p>
 
   <a href="./index.html" class="btn-volver">Back</a>
 
