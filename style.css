@@ -1,30 +1,366 @@
+/* ============================================================
+   FUENTES PROPIAS DEL SITIO
+
+   Press Start 2P para titulares y botones, VT323 para texto corrido:
+   ambas son pixel, pero VT323 se lee bien en párrafos y la otra no.
+
+   Antes estas dos fuentes se pedían a Google con un <link> en el <head>
+   de index.html y de hehe.html. Ahora los archivos viven en assets/ y no
+   se contacta con ningún servidor ajeno: el visitante ya no le manda su
+   IP a Google solo por entrar.
+
+   La ruta es relativa a ESTE archivo, no al HTML que lo enlaza. Por eso
+   una sola línea vale para index.html y para hehe.html, aunque algún día
+   una de las dos páginas se mueva de carpeta.
+
+   font-display: swap hace lo mismo que hacía "&display=swap" en la URL
+   de Google: el texto aparece enseguida con Courier New y salta a la
+   fuente buena en cuanto llega, en vez de quedarse invisible.
+
+   Los nombres entre comillas tienen que coincidir EXACTAMENTE con los de
+   --tipo-pixel y --tipo-retro, unas líneas más abajo. Si se cambia uno,
+   hay que cambiar el otro o el navegador no encuentra la fuente.
+
+   Cada fuente es un solo archivo, el trozo "latin". No lleva
+   unicode-range: si algún día se escribe un carácter que no está dentro
+   (una ñ, una tilde), el navegador pasa solo a Courier New para esa
+   letra. Hoy no pasa: ningún texto en fuente pixel sale del ASCII.
+   ============================================================ */
+
+@font-face {
+  font-family: 'Press Start 2P';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/pressstart2p.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'VT323';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./assets/vt323.woff2') format('woff2');
+}
+
+/* ============================================================
+   BASE DEL DISEÑO: COLORES Y TIPOGRAFÍAS
+
+   Todo lo que define el aspecto del sitio vive aquí. Para cambiar un
+   color en toda la web se cambia UNA línea de este bloque, no se busca
+   el hexadecimal por el archivo.
+
+   Van en :root (la etiqueta <html>) y no dentro de una sección, para
+   que valgan en TODAS las páginas. Antes cuatro de ellas estaban
+   declaradas dentro de .contenedor-proyectos y por eso no funcionaban
+   en hehe.html: una variable solo existe dentro del elemento
+   donde se declara y de lo que lleva dentro.
+   ============================================================ */
+
+:root {
+  /* ---- Fondos ---- */
+  --negro: #000000;           /* el fondo del sitio: body, cabecera, pie, banda de logos */
+  --fondo-caja: #1f1f1f;      /* cajas que se levantan sobre el negro: el hero, la ficha
+                                 de About me y sus barras, el menú móvil abierto.
+                                 Antes eran cuatro grises (#161616, #1a1a1a, #1f1f1f y
+                                 #232323) separados entre sí por 4 puntos sobre 255,
+                                 una diferencia que ningún monitor muestra. */
+  --fondo-pixel: #0d0a14;     /* el negro violáceo de las tarjetas de proyecto y la barra
+                                 de carga: es un color con intención, no se unifica */
+  --marco: #2b2340;           /* fondo de la tarjeta pixelada */
+
+  /* ---- Bordes ---- */
+  --borde: #2e2e2e;           /* todas las líneas de 1px del sitio */
+  --marco-borde: #f2f0e6;     /* el borde claro y cálido de las tarjetas pixeladas; aparte
+                                 de --texto-suave a propósito, forma pareja con --marco */
+
+  /* ---- Textos ---- */
+  --blanco: #ffffff;          /* el texto principal */
+  --texto-suave: #e8e8e8;     /* texto secundario */
+  --texto-apagado: #cfcfcf;   /* texto terciario: los datos de la ficha y las respuestas
+                                 del acordeón */
+  --texto-nota: #9a9a9a;      /* la nota al pie de la página del 404 */
+
+  /* ---- Naranja: el color de acción del sitio ---- */
+  /* EL naranja del sitio, el único. Es el del ají del logo, y no está
+     elegido a ojo: sale del propio archivo assets/icono_sr.webp, donde
+     ocupa 142.139 píxeles, el 31,3% de la imagen. Los otros 32 colores
+     del archivo son solo el suavizado de los bordes, del mismo tono.
+     Lo usan los dos botones al pasar el ratón, el menú móvil entero y
+     el contorno de foco del teclado. */
+  --naranja: #ff7b1d;
+
+  /* ---- Lila ---- */
+  --lila: #874b8f;            /* titulo "About me" y "LIGHT MODE NOT FOUND" */
+  --lila-claro: #c08fc7;
+
+  /* ---- Lima: el verde de los botones de proyecto ---- */
+  --lima: #a6e22e;
+  --lima-sombra: #4f7a0d;     /* su sombra dura, la que da el relieve */
+
+  /* ---- Azules de los enlaces estilo Wikipedia ---- */
+  --azul-enlace: #4a7fd6;     /* las palabras subrayables de About me */
+  --azul-foco: #6a99e4;       /* su contorno al navegar con teclado y el hover del enlace */
+
+  /* ---- Tipografías ----
+     Los nombres de las dos primeras tienen que coincidir EXACTAMENTE con
+     los de los @font-face del principio de este archivo; si se cambia uno
+     sin el otro, la letra no llega a descargarse. */
+  --tipo-pixel: 'Press Start 2P', 'Courier New', monospace;  /* títulos y botones */
+  --tipo-retro: 'VT323', 'Courier New', monospace;           /* textos de las tarjetas */
+  /* La tipografía de todo el texto corrido. Es una LISTA en orden de
+     preferencia: el navegador prueba de izquierda a derecha y se queda con
+     la primera que tenga instalada. No se descarga nada, por eso no hay
+     <link> para esta: las tres ya vienen con el sistema.
+       'Helvetica Neue' -> la versión moderna, la que hay en Mac y iPhone
+       Helvetica        -> la clásica, en Macs antiguos y en algún Linux
+       Arial            -> lo que usa Windows; está dibujada a las mismas
+                           medidas que Helvetica, así que el texto ocupa
+                           igual y el diseño no se mueve
+       sans-serif       -> la red de seguridad: Android pone Roboto, Linux
+                           DejaVu Sans. Nunca se queda sin tipografía. */
+  --tipo-cuerpo: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  /* ---- Redondeo de esquinas ----
+     Dos valores y no uno porque la imagen va DENTRO de un marco de 4px:
+     si le pusiera el mismo redondeo que a la tarjeta, la curva de dentro
+     y la de fuera no serían concéntricas y se vería un borde desigual.
+     La regla es que el de dentro mida el de fuera menos el grosor del
+     marco. Para cambiar el redondeo de toda la sección, estas dos. */
+  --radio: 6px;        /* tarjetas, marco de la imagen y botones */
+  --radio-chico: 2px;  /* la imagen, por dentro del marco */
+
+  /* ---- Márgenes ----
+     La distancia al borde de la pantalla en móvil. La usan los dos
+     extremos de la cabecera: el padding lateral del header (que coloca
+     el ají) y el "right" de la hamburguesa.
+     Están en reglas separadas y tienen que ir a la par, porque la
+     hamburguesa va posicionada en absoluto y se salta el padding del
+     header: se mide ella sola contra el borde. Con la variable ya no
+     hay dos números que recordar, hay uno. */
+  --margen-movil: 20px;
+
+  /* ---- Alto de la cabecera ----
+     La cabecera va pegada arriba al hacer scroll, así que al saltar a
+     una sección hay que dejarle libre justo este hueco o la taparía.
+     No es un número inventado: es lo que mide la cabecera medido en el
+     navegador. Hay TRES valores, uno por tramo de ancho, porque la
+     cabecera no mide lo mismo en cada uno:
+       - hasta 560px: 74px, en la media query del móvil (el ají se ve a
+         32px en vez de a 50).
+       - de 561 a 768px: 82px, este de aquí.
+       - de 769px en adelante: 86px, en la media query del escritorio,
+         justo debajo de la letra base.
+     Los 4px de diferencia del último tramo no son un capricho: el padding
+     de la cabecera está escrito en rem, así que al subir la letra base de
+     16 a 18px pasó de 16 a 18 por arriba y por abajo. 82 + 2 + 2 = 86.
+     Si algún día cambia el tamaño del ají, el padding del header o la
+     letra base, estos son los números que hay que volver a medir. */
+  --alto-cabecera: 82px;
+}
+
 * {
   box-sizing: border-box;
 }
 
-html {
-    margin: 0;
-    padding: 0;
+/* ---- Tamaño base de la letra, SOLO en escritorio ----
+   Casi todos los font-size del sitio están escritos en rem, y un rem es
+   el tamaño de letra del <html>. Como aquí nunca se fijaba, valía el de
+   fábrica del navegador: 16px. Por eso una sola línea sube TODOS los
+   textos a la vez en vez de tener que tocar los 31 font-size repartidos
+   por el archivo, y de paso las proporciones entre ellos se mantienen
+   exactamente iguales.
 
+   Va en 18 y no en 17. Con 17 la subida era de un 6,25% y no se notaba:
+   el párrafo de About me pasaba de 20 a 21,25px, poco más de un píxel.
+   18 es un 12,5% sobre el 16 de fábrica y además es el tamaño de cuerpo
+   que usan hoy la mayoría de sitios de lectura; 16 se quedó como estándar
+   de una época de pantallas bastante peores que esta.
+
+   Ojo con una consecuencia que no es evidente: los textos escritos en
+   fracciones de rem suben esa misma proporción, no un píxel entero. La
+   descripción de las tarjetas de proyecto (0.95rem x 0.8 de --u) pasa de
+   12,16 a 13,68px, no a 14,16.
+
+   Va dentro de min-width 769px a propósito. Las dos media querys de
+   móvil del archivo cortan en 768px, así que por debajo de ese ancho
+   esta regla no existe y el móvil se queda exactamente como estaba.
+   Si algún día se mueve ese punto de corte, hay que mover también este
+   769, o quedaría una franja de anchos sin cubrir o cubierta dos veces. */
+@media (min-width: 769px) {
+  html {
+    font-size: 18px;
+  }
+
+  /* La cabecera crece 4px con la letra nueva, porque su padding va en rem.
+     Este hueco es el que se le reserva al saltar a una sección, así que
+     tiene que crecer con ella o la cabecera taparía el título de llegada.
+     Va aquí y no en :root para no descuadrar el tramo de 561 a 768px, que
+     sigue con la letra de 16 y la cabecera de 82. Medido en el navegador,
+     no calculado: 86px. */
+  :root {
+    --alto-cabecera: 86px;
+  }
+
+  /* OJO AL SELECTOR: lleva ".ficha" delante y es obligatorio. Estar
+     dentro de un @media NO da prioridad ninguna. La regla original
+     ".ficha-fila" (una clase) vive mucho más abajo en este archivo, y
+     entre dos reglas que pesan lo mismo gana la última escrita, así que
+     el 38% de abajo le ganaría a este 34% y no pasaría nada.
+     Comprobado con las dos reglas a solas, sobre una caja de 300px:
+     con el mismo peso sale 114px (gana el 38% de abajo), y añadiendo
+     una clase más sale 102px (gana el 34% del @media). Con
+     ".ficha .ficha-fila" son dos clases, pesa más, y ya no depende de
+     quién vaya antes en el archivo.
+
+     NO ES LA ÚNICA REGLA DE ESTE SELECTOR. Dentro de este mismo @media hay
+     una segunda ".ficha .ficha-fila", la que lleva "flex: 1" y
+     "align-content: center", que reparte el alto sobrante entre las filas.
+     No chocan: aquella pone el alto y esta el ancho, y el navegador las
+     suma en vez de descartar una. Están separadas porque resuelven dos
+     problemas distintos y cada una necesita su propia explicación. Si se
+     cambia el selector aquí, hay que cambiarlo también allí. */
+  .ficha .ficha-fila {
+    grid-template-columns: 34% 1fr;
+  }
+
+  /* ---- Las dos columnas de "About me" terminan a la misma altura ----
+
+     El montaje original solo sabía alinear en UN sentido: la ficha
+     mandaba y la columna de texto se estiraba hasta alcanzarla (de ahí
+     el "flex: 1" de .mas-preguntas). Eso funciona mientras la ficha sea
+     la más alta, y dejó de serlo: al quitar "Based in" y pasar "Focus"
+     a dos líneas, la ficha perdió 69,4px y se quedó 22,3px por encima
+     del final del texto. Medido.
+
+     Y pasaba incluso antes de esos cambios en cuanto la ventana se
+     estrechaba: la columna de texto crece al estrecharse (las mismas
+     frases necesitan más líneas) y la ficha no, porque su ancho está
+     fijo en 340px. A 1000px de rejilla el texto ya medía 1042,5 frente
+     a los 943,8 de la ficha de entonces.
+
+     Estas tres reglas lo arreglan en los dos sentidos: la ficha se
+     estira hasta el final de la columna de texto y el alto sobrante se
+     reparte entre sus filas, que crecen por igual. No queda hueco
+     muerto de color al final de la tarjeta, que es lo que saldría con
+     align-self: stretch a secas.
+     Las filas de varias líneas ("Stack", "Focus", "Links") ya son más
+     altas que el reparto, así que no se mueven: el aire se lo llevan
+     las de una sola línea. Con la rejilla a 1200px pasan de 45,1 a
+     52,5px. align-content: center deja su texto centrado dentro de esa
+     altura nueva en vez de pegado arriba.
+
+     En móvil nada de esto existe: allí "About me" es una sola columna,
+     no hay dos alturas que casar, y por eso vive dentro de este @media.
+
+     OJO con la tercera de estas reglas, la ".ficha .ficha-fila" de abajo:
+     NO ES LA ÚNICA DE ESE SELECTOR. Más arriba, en este mismo @media, hay
+     otra ".ficha .ficha-fila" con "grid-template-columns: 34% 1fr", la que
+     evita que "Focus" salga en tres líneas. No chocan: aquella pone el
+     ancho de las columnas y esta el alto de la fila, y el navegador las
+     suma en vez de descartar una. Si se cambia el selector aquí, hay que
+     cambiarlo también allí. */
+  .sobre-mi-wrapper .ficha {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ficha .ficha-datos {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .ficha .ficha-fila {
+    flex: 1;
+    align-content: center;
+  }
 }
 
 body {
-  font-family: sans-serif;
+  font-family: var(--tipo-cuerpo);
   margin: 0;
   padding: 0;
-  background-color: #000000;
-  color: #ffffff;
+  background-color: var(--negro);
+  color: var(--blanco);
 }
 
 /* Red de seguridad contra el scroll horizontal. Las causas reales están
    corregidas abajo (100vw -> 100%, márgenes en %, min-width en flex);
    esto solo evita que un elemento nuevo vuelva a sacar la barra.
-   Debe ir en html Y en body: solo en body no siempre funciona. */
+   Debe ir en html Y en body: solo en body no siempre funciona.
+
+   Las dos líneas de overflow-x NO son un descuido, son un respaldo.
+   'hidden' convierte a html y body en contenedores de scroll, y eso
+   ROMPE position: sticky: la cabecera se iba hacia arriba al bajar en
+   vez de quedarse pegada. Comprobado en el navegador antes de cambiarlo.
+   'clip' recorta igual pero sin crear ese contenedor, así que la
+   cabecera se queda fija y el desbordamiento sigue cortado (probado
+   metiendo un elemento de 3000px: 0 de barra horizontal).
+   El navegador que no entienda 'clip' se queda con 'hidden' y pierde
+   solo lo de la cabecera pegada, no la protección. */
 html,
 body {
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* ---- Enfoque por secciones al hacer scroll ----
+   Quién lleva la clase .enfocable está en index.html; quién se la enciende
+   y se la apaga está al final de main.js.
+
+   La idea: el desenfoque NO depende de en qué parte de la pantalla esté
+   cada cosa, sino de a qué sección pertenece. Una sección entera está
+   nítida o borrosa, nunca a medias. Así "My Projects" no se corta por la
+   mitad mientras aún se está leyendo.
+
+   La primera versión de esto era al revés: un cristal esmerilado pegado a
+   la ventana que desenfocaba por altura de pantalla. Se quitó porque
+   partía las secciones en dos y tapaba el pie de página y el vídeo.
+
+   El vídeo de cabecera y el <footer> no llevan la clase, así que no se
+   desenfocan nunca, ni en móvil ni en escritorio. */
+
+/* Dos clases en el <body> en vez de una, y no es rebuscado:
+
+   .hay-enfoque la pone main.js nada más arrancar. Si el JavaScript
+   fallara, esta clase no llega y el sitio se queda nítido entero. Al
+   revés (desenfocar desde el CSS y despejar con JS) un fallo dejaría la
+   web borrosa e ilegible, que es lo peor que puede pasar.
+
+   .enfoque-suave llega un instante después, cuando el navegador ya ha
+   repartido el primer nítido/borroso. Solo sirve para encender la
+   transición: si estuviera desde el principio, al cargar la página se
+   vería una ola de desenfoque barriendo las secciones. */
+body.hay-enfoque .enfocable {
+  /* 6px no deja leer pero sí reconocer la forma y el color de la sección,
+     que es lo que permite saber que hay algo ahí abajo. Este es el número
+     a tocar si se quiere más o menos efecto. */
+  filter: blur(6px);
+}
+
+/* blur(0) y no "none": del 0 al 6 el navegador sabe interpolar y la
+   transición sale suave. Con "none" el cambio podría salir de golpe. */
+body.hay-enfoque .enfocable.en-foco {
+  filter: blur(0);
+}
+
+body.enfoque-suave .enfocable {
+  transition: filter 0.45s ease;
+}
+
+/* Quien le haya pedido a su sistema operativo menos efectos de
+   transparencia (Accesibilidad > Reducir transparencia) ve la web entera
+   nítida. Es la misma idea que el prefers-reduced-motion que ya respetan
+   las animaciones del sitio. El navegador que no entienda esta
+   preferencia simplemente no entra aquí y no pierde nada. */
+@media (prefers-reduced-transparency: reduce) {
+  body.hay-enfoque .enfocable {
+    filter: none;
+  }
 }
 
 /* Oculta visualmente sin sacar el contenido del árbol de accesibilidad:
@@ -49,6 +385,22 @@ body {
   margin: 0 auto;
 }
 
+/* La cabecera de vídeo.
+
+   Aquí solo quedan las cinco líneas que hacen algo, y la clave para
+   entender por qué es position: relative. Esta sección NO coloca nada por
+   dentro: su único hijo es el <video>, que va en position:absolute con
+   inset:0, o sea pegado a los cuatro lados. Ese "relative" es lo que le
+   dice al vídeo contra QUÉ caja medirse; sin él se mediría contra la
+   página entera.
+
+   Por eso esta regla llegó a tener un display:flex con centrado y un
+   padding de 2rem 10rem que no pintaban nada: un hijo absoluto está fuera
+   del flujo, así que no hay nada que centrar, y inset:0 se resuelve contra
+   la caja de relleno, así que el padding tampoco lo aparta. Medido con las
+   dos cosas puestas y quitadas: el vídeo mide 1425x706 en los dos casos.
+   Si algún día se mete texto o un botón DENTRO del hero, esas líneas
+   volverán a hacer falta; hoy no. */
 #presentacion {
   position: relative;
   overflow: hidden;
@@ -56,13 +408,7 @@ body {
      así que en escritorio sobraban ~15px por la derecha */
   width: 100%;
   height: 100vh;
-  margin-top: 0;
-  background-color: #1a1a1a;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem 10rem;
-  box-sizing: border-box;
+  background-color: var(--fondo-caja);
 }
 
 .video-presentacion {
@@ -104,11 +450,11 @@ body {
   margin: 0 0 0.5rem;
   font-size: 1.25rem;
   font-weight: normal;
-  color: #e8e8e8;
+  color: var(--texto-suave);
 }
 
 .pregunta {
-  border-top: 1px solid #2e2e2e;
+  border-top: 1px solid var(--borde);
   /* Reparten el sobrante en filas de alto igual, sin comprimir el contenido */
   flex: 1 0 auto;
   display: flex;
@@ -123,7 +469,7 @@ body {
   gap: 1rem;
   padding: 1rem 0;
   font-size: 1rem;
-  color: #e8e8e8;
+  color: var(--texto-suave);
   cursor: pointer;
   list-style: none;
 }
@@ -140,7 +486,7 @@ body {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background-color: #232323;
+  background-color: var(--fondo-caja);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bdbdbd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: center;
@@ -149,7 +495,7 @@ body {
 }
 
 .pregunta summary:hover::after {
-  background-color: #2e2e2e;
+  background-color: var(--borde);
 }
 
 .pregunta[open] summary::after {
@@ -161,19 +507,27 @@ body {
   padding: 0 0 1.1rem;
   font-size: 0.95rem;
   line-height: 1.7;
-  color: #b9b9b9;
+  color: var(--texto-apagado);
 }
 
+/* NO es código muerto, aunque hoy lo parezca: ningún párrafo de "People
+   also ask" lleva enlaces todavía, así que este selector no encuentra
+   nada. Se queda preparado para cuando alguna respuesta cite una fuente o
+   enlace a un proyecto. Sin esta regla, ese enlace saldría con el azul por
+   defecto del navegador en vez del lila del sitio, y habría que volver a
+   averiguar qué variable tocaba. Una línea a cambio de eso. */
 .pregunta p a {
-  color: #c08fc7;
+  color: var(--lila-claro);
 }
 
-/* Ficha tipo infobox de Wikipedia, en dark mode */
+/* Ficha tipo infobox de Wikipedia, en dark mode.
+   Aquí no se decide su altura: en escritorio la estira hasta el final de
+   la columna de texto la regla .sobre-mi-wrapper .ficha del @media de
+   arriba, y en móvil la columna es una sola, así que la fila de la rejilla
+   ya mide lo que mide el contenido. */
 .ficha {
-  /* Conserva su alto natural; es la columna de texto la que se estira */
-  align-self: start;
-  background-color: #161616;
-  border: 1px solid #2e2e2e;
+  background-color: var(--fondo-caja);
+  border: 1px solid var(--borde);
   border-radius: 10px;
   overflow: hidden;
   font-size: 0.9rem;
@@ -183,12 +537,12 @@ body {
 .ficha-titulo {
   margin: 0;
   padding: 0.9rem 1rem;
-  background-color: #1f1f1f;
-  border-bottom: 1px solid #2e2e2e;
+  background-color: var(--fondo-caja);
+  border-bottom: 1px solid var(--borde);
   font-size: 1.15rem;
   font-weight: bold;
   text-align: center;
-  color: #ffffff;
+  color: var(--blanco);
 }
 
 .ficha-foto {
@@ -204,17 +558,26 @@ body {
   border-radius: 4px;
 }
 
-/* Marcador mientras no exista assets/sobre-mi.jpg */
+/* La franja de "Professional information", el encabezado de la tabla de
+   datos de la ficha.
+
+   Vuelve al lila claro, que es el mismo color que llevan los títulos de
+   las tarjetas de "My Projects" (.proyecto-card h3). Así las dos cosas
+   que hacen de titulillo en la página comparten color y se leen como
+   piezas de la misma familia, en vez de competir con el blanco de los
+   textos normales.
+   Sobre el gris de la caja da 6,37:1 de contraste, por encima del 4,5
+   que pide la norma. */
 .ficha-seccion {
   margin: 0;
   padding: 0.5rem 1rem;
-  background-color: #1f1f1f;
-  border-top: 1px solid #2e2e2e;
-  border-bottom: 1px solid #2e2e2e;
+  background-color: var(--fondo-caja);
+  border-top: 1px solid var(--borde);
+  border-bottom: 1px solid var(--borde);
   font-size: 0.9rem;
   font-weight: bold;
   text-align: center;
-  color: #c08fc7;
+  color: var(--lila-claro);
 }
 
 .ficha-datos {
@@ -227,7 +590,7 @@ body {
   grid-template-columns: 38% 1fr;
   gap: 0.75rem;
   padding: 0.55rem 1rem;
-  border-bottom: 1px solid #242424;
+  border-bottom: 1px solid var(--borde);
 }
 
 .ficha-fila:last-child {
@@ -236,35 +599,60 @@ body {
 
 .ficha-fila dt {
   font-weight: bold;
-  color: #ffffff;
+  color: var(--blanco);
 }
 
 .ficha-fila dd {
   margin: 0;
-  color: #cfcfcf;
+  color: var(--texto-apagado);
 }
 
+/* El mismo azul y el mismo subrayado que las palabras enlazadas de
+   "About me", para que el visitante reconozca que son enlaces sin
+   tener que probarlos. El subrayado va puesto desde el principio, no
+   solo al pasar el ratón: aquí son descargas, y conviene que se vean
+   como enlaces de entrada.
+   text-underline-offset separa la raya del texto, igual que allí. */
 .ficha-fila dd a {
-  color: #c08fc7;
-  text-decoration: none;
+  color: var(--azul-enlace);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
-.ficha-fila dd a:hover {
-  text-decoration: underline;
+/* Al apuntarlos cambian al naranja del ají. Se incluye :active por el
+   móvil: allí no hay ratón, y el dedo solo produce :active. El cambio
+   dura lo que dura la pulsación, que es muy poco antes de que empiece
+   la descarga; es más una confirmación que un efecto. */
+.ficha-fila dd a:hover,
+.ficha-fila dd a:focus-visible,
+.ficha-fila dd a:active {
+  color: var(--naranja);
+}
+
+/* El cambio de color de arriba NO basta para el teclado: es el mismo que
+   hace :hover, así que al llegar con el tabulador parecía que el ratón
+   estaba encima, no que el enlace estuviera elegido. El contorno es lo
+   que lo distingue, y es el mismo que el de los iconos de contacto.
+   El offset es de 2px y no de 4 como allí porque estos dos enlaces van
+   uno encima del otro dentro de la misma celda: con 4px los contornos se
+   tocarían. */
+.ficha-fila dd a:focus-visible {
+  outline: 2px solid var(--naranja);
+  outline-offset: 2px;
 }
 
 #sobre-mi h2 {
   font-size: 2.5rem;
   margin-top: 0;
   margin-bottom: 1rem;
-  color: #874b8f;
+  color: var(--lila);
 }
 
 /* Hijo directo: no debe alcanzar los párrafos de "People also ask" */
 .sobre-mi-texto > p {
   font-size: 1.25rem;
   line-height: 1.8;
-  color: #ffffff;
+  color: var(--blanco);
 }
 
 /* ============================================================
@@ -287,7 +675,7 @@ body {
   /* Azul de enlace de Wikipedia (#3366cc) aclarado lo justo para fondo
      negro: el original da 3,9:1 de contraste y la norma de accesibilidad
      pide 4,5:1 para texto de este tamaño. Este llega de sobra. */
-  color: #4a7fd6;
+  color: var(--azul-enlace);
   /* En reposo no lleva subrayado: aparece solo al pasar el cursor.
      Se declara 'none' y no se omite porque el navegador subraya los
      enlaces por su cuenta y aquí queremos control explícito. */
@@ -304,8 +692,14 @@ body {
   text-decoration: underline;
 }
 
+/* Esta segunda regla parece repetir la de arriba y NO hay que fusionarlas.
+   Están separadas a propósito: arriba, :focus-visible comparte el
+   subrayado con :hover porque el efecto buscado es el mismo; aquí va SOLO
+   el contorno del teclado, que el ratón no debe recibir nunca. Si se
+   juntan, pasar el ratón por encima de la palabra dibujaría el contorno
+   azul de foco. Este patrón se repite tres veces en el archivo. */
 .termino-wiki:focus-visible {
-  outline: 2px solid #6a99e4;
+  outline: 2px solid var(--azul-foco);
   outline-offset: 2px;
 }
 
@@ -318,13 +712,17 @@ body {
   top: 0;
   left: 0;
   z-index: 500;
-  /* 340px -> 440px. Lo subí porque ahora entra una imagen de 150px a la
-     izquierda: con los 340 de antes, al texto le quedaban 150px de ancho
+  /* 340px -> 440px, porque ahora entra una imagen de 150px a la
+     derecha: con los 340 de antes, al texto le quedaban 150px de ancho
      y la tarjeta más larga ("culture") pasaba de 7 a 14 líneas. Medido en
      el navegador, no a ojo. Con 440 se queda en 10. */
   width: 440px;
   max-width: calc(100vw - 32px);
-  padding: 20px 22px;
+  /* El aire entre el texto y el canto de la tarjeta. Era 20px 22px y
+     sobraba: con la imagen dentro, la tarjeta ya es grande y ese margen
+     la hacía parecer medio vacía. Hay un segundo padding para móvil en
+     la media query de 560px; si se cambia uno, mirar el otro. */
+  padding: 14px 16px;
 
   /* Dos columnas: el texto a la izquierda y la imagen a la derecha.
      El orden lo marca el HTML, y lo monta main.js poniendo la imagen
@@ -356,9 +754,9 @@ body {
   box-shadow:
     0 10px 36px rgba(0, 0, 0, 0.65),
     inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  color: #eaecf0;
+  color: var(--texto-suave);
   /* Tipografía propia, independiente del párrafo: el texto del artículo
-     es más grande y aquí necesitamos algo compacto y legible. */
+     es más grande y aquí hace falta algo compacto y legible. */
   font-size: 0.95rem;
   line-height: 1.55;
   /* pointer-events: none para que la tarjeta no se interponga: si el ratón
@@ -387,8 +785,8 @@ body {
 /* La imagen de referencia de cada término.
 
    Ancho fijo, alto libre: la imagen se ve ENTERA, con la proporción que
-   traiga el archivo. Es la opción que elegiste. Si en su lugar pusiera
-   un alto fijo de 150px, una imagen apaisada como la de communications
+   traiga el archivo. Con un alto fijo de 150px, una imagen apaisada como
+   la de communications
    (378x300) perdería un 21% por los lados.
    La contrapartida es que las tarjetas no miden todas lo mismo de alto,
    según sea la imagen más o menos alargada.
@@ -407,17 +805,15 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
 
-/* En pantallas estrechas no caben dos columnas: la tarjeta mide como
-   mucho el ancho de la ventana menos 32px, y a 375px eso deja 133px para
-   el texto. Aquí la imagen se pone encima y el texto debajo.
-   (Esto es solo para que no se rompa; el pop-up de móvil que comentaste
-   sigue pendiente.) */
-@media (max-width: 560px) {
-  .tarjeta-wiki {
-    flex-direction: column;
-    align-items: center;
-  }
+/* En pantallas estrechas se mantienen las DOS columnas (texto a la
+   izquierda, imagen a la derecha), igual que en escritorio. Lo único que
+   cambia es que la imagen se estrecha de 150 a 120px para dejarle sitio
+   al texto.
 
+   Antes aquí había un flex-direction: column que apilaba imagen y texto.
+   Se quitó a petición de Sofía: al apilar, la imagen quedaba centrada y
+   sobraba aire a los lados, y la tarjeta crecía mucho de alto. */
+@media (max-width: 560px) {
   .tarjeta-wiki-img {
     width: 120px;
   }
@@ -431,22 +827,36 @@ body {
   pointer-events: auto;
 }
 
+/* La X de cerrar la tarjeta, apagada por defecto.
+   En escritorio no se dibuja ni mide: allí la tarjeta se cierra sola al
+   apartar el ratón y un botón sobrando solo estorbaría. La media query
+   de móvil la enciende.
+   Va en display:none y no escondida de otra manera a propósito: un
+   elemento "oculto" que sigue en el diseño es justo lo que nos dio
+   problemas con el menú. */
+.cerrar-wiki {
+  display: none;
+}
+
 /* El enlace de dentro de la tarjeta: mismo azul que los términos, pero este
    sí va subrayado siempre, porque aquí no hay nada más que indique que se
    puede pulsar. */
 .tarjeta-wiki a {
-  color: #4a7fd6;
+  color: var(--azul-enlace);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .tarjeta-wiki a:hover,
 .tarjeta-wiki a:focus-visible {
-  color: #6a99e4;
+  color: var(--azul-foco);
 }
 
+/* Segunda de las tres parejas :hover / :focus-visible del sitio, por el
+   mismo motivo que en .termino-wiki: el cambio de color se comparte con el
+   ratón, el contorno es solo del teclado. No fusionar con la de arriba. */
 .tarjeta-wiki a:focus-visible {
-  outline: 2px solid #6a99e4;
+  outline: 2px solid var(--azul-foco);
   outline-offset: 2px;
 }
 
@@ -472,14 +882,14 @@ body {
   font-size: 2.5rem;
   font-weight: bold;
   margin-bottom: 20px;
-  color: #874b8f;
+  color: var(--lila);
 }
 
 
 .contenedor-logos {
   /* Mismo motivo que en #presentacion: 100vw desbordaba por la barra */
   width: 100%;
-  background-color: #000000;
+  background-color: var(--negro);
   overflow: hidden;
   padding: 20px 0;
 }
@@ -492,6 +902,18 @@ body {
   position: relative;
 }
 
+/* Esta cinta va con CSS y NO con JavaScript, a propósito:
+   1. Si el main.js falla en una línea anterior, la cinta sigue girando.
+   2. Un transform lo dibuja la tarjeta gráfica: no gasta procesador ni
+      batería en el móvil.
+   Solo valdría la pena pasarla a JS si tuviera que reaccionar a algo
+   (pararse al pasar el ratón, cambiar de velocidad, leer los logos de
+   una lista). Como no hace nada de eso, el CSS basta.
+
+   Aquí había un tercer punto que decía que "prefers-reduced-motion la
+   detiene desde aquí, sin código extra". Era FALSO: lo comprobé emulando
+   esa preferencia y la cinta seguía girando. Eso no pasa solo, hay que
+   escribirlo, y está escrito unas líneas más abajo, en su propio @media. */
 .slide-track {
   display: flex;
   width: max-content;
@@ -511,9 +933,6 @@ body {
   height: auto;
   margin: 0 20px;
   object-fit: contain;
-  filter: none;
-  opacity: 1;
-  transition: none;
 }
 
 /* Compensación de los logos con texto.
@@ -565,15 +984,145 @@ body {
   }
 }
 
+/* ---- La cinta para quien ha pedido menos movimiento ----
+
+   OJO ANTES DE TOCAR NADA: esto NO apaga la cinta. Solo entra aquí el
+   navegador de quien ha ido a los ajustes de su sistema y ha pedido que no
+   le muevan las cosas (en Mac, Accesibilidad > Pantalla > Reducir
+   movimiento). Para todos los demás la cinta gira exactamente igual que
+   antes; este bloque ni se lee.
+
+   Por qué esta animación y no otra: es la única del sitio que no termina
+   nunca (25 segundos en bucle infinito), y un movimiento horizontal
+   continuo es justo el que provoca mareo a quien tiene vértigo
+   vestibular. La norma europea de accesibilidad (EN 301 549, que recoge
+   la WCAG) pide que una animación de más de 5 segundos se pueda detener.
+
+   Pero pararla a secas tenía un problema: la cinta se queda en su posición
+   de salida y esa persona solo vería los primeros logos; los demás quedan
+   fuera de pantalla para siempre. Por eso son cuatro líneas y no una:
+
+   1. animation: none  -> se detiene.
+   2. overflow-x: auto -> la puede arrastrar con el dedo o el ratón. Mover
+      algo uno mismo es movimiento provocado por la persona, que es
+      exactamente lo que esta preferencia permite; lo que prohíbe es el
+      automático. Así siguen estando a su alcance los 22 logos.
+      La barra de desplazamiento se esconde (las dos líneas siguientes,
+      el mismo recurso que usa .carousel) para que el aspecto no cambie.
+   3. La SEGUNDA copia de la lista se oculta. Existe solo para tapar el
+      salto del bucle (ver el comentario del HTML); sin animación no hay
+      salto que tapar y lo único que haría es repetir los mismos 22 logos
+      a quien los está recorriendo a mano.
+
+   Lo que NO cambia, medido con la preferencia activada: el alto del
+   carril, el tamaño de cada logo, los márgenes de 20px entre ellos y el
+   padding de la sección. Misma fila, mismo formato. */
+@media (prefers-reduced-motion: reduce) {
+  .slide-track {
+    animation: none;
+  }
+
+  .slider {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .slider::-webkit-scrollbar {
+    display: none;
+  }
+
+  .logo-set + .logo-set {
+    display: none;
+  }
+}
 
 
+
+/* La cabecera acompaña al scroll en las dos versiones: así el visitante
+   tiene siempre a mano el ají para volver arriba y las redes, sin tener
+   que desandar la página.
+
+   sticky y no fixed a propósito. 'fixed' la saca del flujo, y entonces
+   el contenido se metería debajo y habría que compensarlo con un padding
+   en el <body> igual de alto que la cabecera, un número que hay que
+   mantener a mano cada vez que cambie. 'sticky' la deja en el flujo:
+   ocupa su sitio arriba y solo se queda clavada cuando el scroll la
+   alcanza. Cero compensaciones.
+
+   El z-index la pone por encima del contenido. El panel del menú móvil
+   está en 999, o sea justo por debajo: así la cabecera (y con ella el
+   botón de cerrar, que vive dentro) queda accesible con el menú abierto. */
 header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 1rem 2rem;
-  background-color: #000000;
+  background-color: var(--negro);
   gap: 2rem;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+/* El ají deja de ser una imagen suelta y pasa a ser un botón: vuelve
+   arriba al pulsarlo. Esto solo le quita a <button> su aspecto de botón
+   del sistema; el dibujo y el tamaño siguen saliendo de .logo. */
+.boton-inicio {
+  padding: 0;
+  border: 0;
+  background: none;
+  /* line-height:0 quita el hueco que el navegador reserva debajo de una
+     imagen por si hubiera texto al lado. Aparece tres veces en el
+     archivo, siempre por lo mismo: aquí, en .btn-enter img y en
+     .hire-btn img. */
+  line-height: 0;
+  cursor: pointer;
+}
+
+/* Era el único elemento pulsable del sitio sin contorno de foco propio,
+   así que el teclado le sacaba el azul de 1px que pone el navegador por
+   defecto, distinto del naranja del resto. Mismo contorno que los iconos
+   de contacto, para que los ocho se comporten igual. */
+.boton-inicio:focus-visible {
+  outline: 2px solid var(--naranja);
+  outline-offset: 4px;
+}
+
+/* El tambaleo. Va en la IMAGEN y no en el botón para no pisarle ningún
+   transform al botón si algún día lleva uno.
+   La clase la pone y la quita main.js: se añade al pulsar y se retira
+   sola cuando la animación termina, así se puede volver a disparar. */
+.boton-inicio.tambaleando .logo {
+  animation: tambaleo-aji 0.6s ease-in-out;
+}
+
+/* Un bamboleo que se va apagando: cada vaivén es más corto que el
+   anterior, como algo que se ha movido y vuelve a su sitio. */
+@keyframes tambaleo-aji {
+  0%   { transform: rotate(0deg); }
+  15%  { transform: rotate(-14deg); }
+  30%  { transform: rotate(11deg); }
+  45%  { transform: rotate(-8deg); }
+  60%  { transform: rotate(5deg); }
+  75%  { transform: rotate(-3deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* Quien haya pedido menos movimiento en su sistema no ve el tambaleo.
+   El salto al principio de la página sigue funcionando igual, pero sin
+   el barrido: eso lo decide main.js leyendo la misma preferencia. */
+@media (prefers-reduced-motion: reduce) {
+  .boton-inicio.tambaleando .logo {
+    animation: none;
+  }
+}
+
+/* Al saltar a una sección con los enlaces del menú, el navegador la pega
+   al borde de arriba de la ventana... y ahí está la cabecera, que la
+   taparía. scroll-margin-top le dice "déjale este hueco libre por
+   arriba", y es el alto exacto de la cabecera. */
+section[id] {
+  scroll-margin-top: var(--alto-cabecera);
 }
 
 .cabecera-izquierda {
@@ -582,47 +1131,55 @@ header {
   gap: 0.5rem;
 }
 
-/* margin:0 porque ahora es un <p> y su margen por defecto descolocaba
-   el logo dentro del flex de la cabecera. */
-.nombre-sofia {
-  font-weight: bold;
-  font-size: 1.2rem;
-  color: #ffffff;
-  margin: 0;
-}
-
 .logo {
   height: 50px;
   width: 50px;
   object-fit: contain;
-  border-radius: 0;
   display: block;
 }
 
 
+/* list-style: none es lo único de aquí que llega a verse: quita los puntos
+   de la lista. El hueco entre opciones NO se pone aquí; lo pone la media
+   query del móvil, que es el único sitio donde este menú existe. */
 .cabecera-menu .nav-links {
   display: flex;
   list-style: none;
-  gap: 6rem;
 }
 
+  /* display:none es la línea importante de esta regla.
+
+     Este menú es exclusivo del móvil. Antes no se "veía" en escritorio
+     porque estaba empujado fuera de la pantalla con right:-100%, pero
+     seguía existiendo, ocupando sitio y arrastrando a sus hijos. Eso
+     funcionó mientras dentro solo había tres palabras. Al meter las
+     imágenes de 900px de ancho, esos hijos pasaron a extenderse hasta
+     4.468px a la derecha, y de ahí los recortes raros en la esquina
+     superior derecha del escritorio.
+
+     Con display:none el menú deja de existir en escritorio: no se
+     dibuja, no mide, no empuja nada. Es la garantía de que lo que se
+     toque aquí dentro no pueda volver a asomar allí.
+
+     La media query de móvil (más abajo) lo devuelve a display:flex.
+     Gana ella por ir después en el archivo, con el mismo peso.
+
+     Lo que queda aquí es lo que el móvil NO vuelve a declarar: la posición
+     fija, el right:-100% que lo deja esperando fuera de la pantalla, la
+     transición que lo hace entrar al añadirle .nav-open y el z-index 999
+     (justo por debajo de los 1000 de la cabecera, para que el botón de
+     cerrar siga alcanzable). Se han quitado un width:80%, un height:100vh
+     y un background negro que el móvil pisaba con 100%, 100svh y un negro
+     al 92%: eran tres valores que no llegaban a verse nunca. */
   .cabecera-menu {
+    display: none;
     position: fixed;
     top: 0;
     right: -100%;
-    width: 80%;
-    height: 100vh;
-    background-color: #000000;
     transition: right 0.3s ease-in-out;
     z-index: 999;
   }
 
-
-.cabecera-menu .nav-links li a {
-  text-decoration: none;
-  color: #ffffff;
-  font-weight: bold;
-}
 
 .icono-contacto {
   text-decoration: none;
@@ -630,8 +1187,8 @@ header {
 }
 
 .icono-contacto img {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
   /* Los archivos se guardan EN COLOR y aquí se apagan. Se hace en este
      sentido porque grayscale() sabe quitar el color, pero nada puede
@@ -654,7 +1211,7 @@ header {
 
 /* Contorno visible para quien navega con el teclado */
 .icono-contacto:focus-visible {
-  outline: 2px solid #faa525;
+  outline: 2px solid var(--naranja);
   outline-offset: 4px;
 }
 
@@ -671,8 +1228,8 @@ header {
 }
 
 /* main ocupa todo el ancho: el hero y la banda de logos son a sangre.
-   Quien limita el ancho del contenido es cada sección por dentro
-   (.sobre-mi-wrapper, .contenedor-contacto), no main.
+   Quien limita el ancho del contenido es cada sección por dentro,
+   no main.
    Antes: max-width 1200px + margin 0, así que en pantallas anchas
    el hero se salía de main y empujaba la página hacia la derecha. */
 main {
@@ -686,27 +1243,26 @@ main {
 /* ============================================================
    MY PROJECTS — estilo retro / pixel art
    Paleta: fondo oscuro tipo CRT + verde lima como color de acción.
-   Nada de border-radius aquí: los bordes duros son parte del look.
+   Las esquinas van ligeramente redondeadas (--radio en :root). El marco
+   grueso de cuatro sombras planas sigue dando el aire retro; lo que se
+   suaviza es solo el canto.
    ============================================================ */
 
 .contenedor-proyectos {
-  --lima: #a6e22e;          /* verde lima, color de acción */
-  --lima-sombra: #4f7a0d;   /* su sombra dura, para el efecto de relieve */
-  --marco: #2b2340;         /* fondo de tarjeta */
-  --marco-borde: #f2f0e6;   /* borde pixelado claro */
-
+  /* Las cuatro variables de esta sección (--lima, --lima-sombra, --marco y
+     --marco-borde) estaban declaradas aquí. Han subido a :root porque aquí
+     dentro SOLO existían dentro de esta sección: al usar var(--lima) en la
+     página del modo claro no se resolvía y el texto salía blanco. */
   width: 100%;
   padding: 10px 10px;
-  background-color: transparent;
   text-align: center;
-  box-sizing: border-box;
   overflow: hidden;
 }
 
 .contenedor-proyectos h2 {
   font-size: 2.5rem;
   margin-bottom: 10px;
-  color: #874b8f;
+  color: var(--lila);
 }
 
 /* Solo el párrafo de introducción, no los de dentro de las tarjetas:
@@ -714,22 +1270,33 @@ main {
 .contenedor-proyectos > p {
   font-size: 1.2rem;
   margin-bottom: 40px;
-  color: #ffffff;
+  color: var(--blanco);
 }
 
+/* El marco del carrusel. 'position: relative' es el que importa: las dos
+   flechas van en absoluto y se miden contra esta caja, no contra la página.
+   El padding de 100px a los lados es el carril donde se dibujan.
+   Se han quitado un 'margin: auto' que no centraba nada (el elemento ya
+   ocupa el 100% del ancho, así que no le sobra espacio que repartir) y un
+   'box-sizing: border-box' que ya pone la regla * del principio del
+   archivo para TODOS los elementos. */
 .carousel-wrapper {
   position: relative;
   overflow: hidden;
   width: 100%;
   max-width: 100%;
-  margin: auto;
-  box-sizing: border-box;
   padding: 0 100px;
 }
 
+/* El carrusel se mueve con scroll, NO con transform. Es la diferencia que
+   explica por qué aquí ya no hay ninguna transición: las flechas llaman a
+   carousel.scrollBy() en main.js y el movimiento suave lo pone el
+   'behavior: smooth' de esa llamada, no el CSS. La versión antigua
+   desplazaba la tira con transform y de ahí venía un
+   'transition: transform 0.5s' que se quedó sin nada que animar
+   (comprobado: el transform de este elemento es 'none'). */
 .carousel {
   display: flex;
-  transition: transform 0.5s ease;
   scroll-behavior: smooth;
   overflow-x: auto;
   /* Sin snap en escritorio, a propósito. Las tarjetas llevan
@@ -787,12 +1354,13 @@ main {
   flex: 0 0 26.6664%;
   background-color: var(--marco);
   padding: calc(20px * var(--u));
-  border-radius: 0;
+  /* Las cuatro sombras del marco (más abajo) copian la forma de la caja,
+     así que al redondear la tarjeta se redondean ellas también solas. */
+  border-radius: calc(var(--radio) * var(--u));
   scroll-snap-align: start;
   display: flex;
   flex-direction: column;
   align-items: center;
-  box-sizing: border-box;
   text-align: center;
   margin: calc(0.1rem * var(--u));
   margin-right: calc(12px * var(--u));
@@ -817,84 +1385,194 @@ main {
     calc(4px * var(--u)) 0 0 0 var(--lima);
 }
 
-/* Marco de la imagen: hace de "pantalla" con líneas de barrido encima */
+/* Marco de la imagen. Sigue siendo un recuadro oscuro alrededor de la
+   captura, pero ya no imita una pantalla de tele: las líneas de barrido
+   que iban encima se han quitado y la imagen se ve limpia.
+   Tampoco necesita ya position: relative, que solo estaba para colocar
+   esas líneas. */
 .proyecto-pantalla {
-  position: relative;
   width: 100%;
-  border: calc(4px * var(--u)) solid #0d0a14;
-  background-color: #0d0a14;
+  border: calc(4px * var(--u)) solid var(--fondo-pixel);
+  border-radius: calc(var(--radio) * var(--u));
+  background-color: var(--fondo-pixel);
 }
 
 .proyecto-card img {
   display: block;
   width: 100%;
+  /* height: auto NO es decorativo ni el valor por defecto del navegador:
+     está aquí para ganarle al atributo height="1000" que llevan las tres
+     imágenes en el HTML. Esos atributos se comportan como una declaración
+     de CSS de la prioridad más baja; si nadie los tapa, el height se
+     aplica, y aspect-ratio solo funciona cuando una de las dos medidas
+     está libre, así que se apagaría y la tarjeta saldría en columna
+     estirada. Con height:auto la medida queda libre, aspect-ratio manda,
+     y los atributos del HTML sirven solo para lo que deben: dar la
+     proporción antes de descargar.
+     NO QUITAR sin quitar también esos atributos del HTML. */
+  height: auto;
+  /* aspect-ratio + object-fit NO recortan nada: las tres miniaturas son
+     de 1000x1000, ya cuadradas. Están para que el navegador reserve el
+     hueco exacto antes de descargar y la página no dé un salto.
+     Aquí no hay ningún filtro: la imagen sale con sus colores y su
+     nitidez originales. */
   aspect-ratio: 1/1;
   object-fit: cover;
-  border-radius: 0;
-  /* Si el navegador escala la imagen, que lo haga a bloques y no borroso */
-  image-rendering: pixelated;
-  /* Colores más saturados y contrastados, como un monitor viejo */
-  filter: saturate(1.25) contrast(1.1);
+  border-radius: calc(var(--radio-chico) * var(--u));
 }
 
-/* Scanlines: franjas horizontales de 1px cada 3px sobre la imagen */
-.proyecto-pantalla::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(0, 0, 0, 0.28) 0px,
-    rgba(0, 0, 0, 0.28) calc(1px * var(--u)),
-    transparent calc(1px * var(--u)),
-    transparent calc(3px * var(--u))
-  );
-}
-
+/* El nombre del proyecto. Va en Helvetica negrita: es la "variante" que
+   hace de titular, el mismo papel que antes hacía la tipografía de
+   píxeles. El tamaño sube de 0.8rem a 1.05rem porque no son
+   equivalentes: en 'Press Start 2P' la letra ocupa casi todo el alto
+   disponible, mientras que en Helvetica ocupa un 72%. Al mismo tamaño en
+   rem se habría visto bastante más pequeña que antes.
+   El letter-spacing es necesario por las mayúsculas: en Helvetica, el
+   texto en mayúsculas sin separar se lee apelmazado. */
 .proyecto-card h3 {
-  font-family: 'Press Start 2P', 'Courier New', monospace;
-  font-size: calc(0.8rem * var(--u));
-  line-height: 1.6;
-  margin: calc(18px * var(--u)) 0 calc(10px * var(--u));
-  color: var(--lima);
+  font-family: var(--tipo-cuerpo);
+  font-size: calc(1.05rem * var(--u));
+  font-weight: 700;
+  letter-spacing: calc(1px * var(--u));
+  line-height: 1.4;
+  /* El margen de abajo baja de 10px a 4px (8 -> 3,2px reales, porque
+     --u vale 0.8 aquí). Es el mismo apretón que ya tenía el móvil, que
+     aquí se había quedado sin hacer.
+     El hueco que se VE no es este número: cada línea de texto arrastra
+     media interlínea de aire por arriba y por abajo (2,69px en el
+     título y 3,04px en la descripción) y eso se suma siempre. Por eso
+     3,2px de margen se ven como 8,9px, casi clavados a los 8,8px del
+     móvil. Va de la mano del margin-top: 0 de .proyecto-card p. */
+  margin: calc(18px * var(--u)) 0 calc(4px * var(--u));
+  color: var(--lila-claro);
   text-transform: uppercase;
 }
 
+/* La descripción, en Helvetica normal (la variante de texto corrido).
+   Baja de 1.25rem a 0.95rem por el mismo motivo al revés: 'VT323' es
+   estrecha y bajita, necesitaba ese tamaño grande para leerse.
+   El line-height sube de 1.3 a 1.5: las tipografías de píxeles no llevan
+   partes que suban y bajen (las de la "b" o la "p"), así que aguantan
+   líneas muy juntas. Helvetica sí las lleva y necesita más aire. */
 .proyecto-card p {
-  font-family: 'VT323', 'Courier New', monospace;
-  font-size: calc(1.25rem * var(--u));
-  line-height: 1.3;
-  margin-bottom: calc(18px * var(--u));
-  color: #e8e6dd;
+  font-family: var(--tipo-cuerpo);
+  font-size: calc(0.95rem * var(--u));
+  /* Interlineado de la descripción. Baja de 1.5 a 1.4, el mismo que ya
+     tiene el título: las dos líneas quedan más agarradas y el párrafo
+     se lee como un bloque, no como dos frases sueltas.
+     OJO: esta regla es de la zona base, o sea que también alcanzaría al
+     móvil. Para que el móvil NO cambie, allí se vuelve a declarar 1.5
+     dentro de su media query (ver .proyecto-card p en la zona móvil). */
+  line-height: 1.4;
+  /* La otra mitad del apretón. El navegador le pone a todo <p> un margen
+     superior por defecto de 1em, que aquí eran 12,16px, y se sumaban a
+     los del título: 20,16px entre los dos. Se SUMAN y no se fusionan
+     porque la tarjeta es un contenedor flex, y ahí los márgenes
+     seguidos no se colapsan como harían normalmente. Poniéndolo a cero
+     manda solo el título, que es lo que ya hacía el móvil. */
+  margin-top: 0;
+  /* Separación con el botón. Sube de 18px a 28px (14,4 -> 22,4px reales
+     con --u en 0.8). Es lo que crea los tres bloques que se leen de un
+     vistazo: el hueco de arriba se ve a 8,9px y este a 25,4px, casi el
+     triple, así que la descripción se lee pegada a su título y el botón
+     queda claramente aparte. */
+  margin-bottom: calc(28px * var(--u));
+  color: var(--texto-suave);
 }
 
-/* --- Botón: verde lima con relieve duro, se hunde al pulsarlo --- */
+/* --- Botón de proyecto: la tecla ENTER ---
 
-.proyecto-card .btn {
-  font-family: 'Press Start 2P', 'Courier New', monospace;
-  font-size: calc(0.7rem * var(--u));
-  padding: calc(12px * var(--u)) calc(18px * var(--u));
-  background-color: var(--lima);
-  color: #16210a;
-  text-decoration: none;
-  border-radius: 0;
+   Sustituye al botón de texto "View project" que había antes (negro con
+   letras blancas). Ahora es la imagen boton-enter.webp.
+
+   El archivo viene con la tecla RELLENA de verde y la palabra "Enter"
+   y la flecha en azul muy oscuro, sobre fondo transparente. Medido en
+   el archivo: relleno rgb(167,226,44), letras rgb(0,48,57).
+
+   En reposo tiene que verse BLANCO, y no hace falta una segunda imagen:
+   lo hace el filtro, pero NO el de antes. Con la versión de contorno
+   servía brightness(0) + invert(1), que vuelve blanco TODO lo opaco.
+   Con esta versión rellena eso dejaría también las letras blancas sobre
+   el relleno blanco, o sea una mancha sin texto.
+
+   La fórmula buena es grayscale(1) contrast(3):
+     - grayscale(1) quita el color y deja dos grises muy distintos,
+       0.78 el relleno y 0.14 las letras.
+     - contrast(3) separa esos dos grises desde el centro: el claro se
+       pasa de 1 y se queda en blanco puro, el oscuro baja de 0 y se
+       queda en negro puro.
+   Comprobado pintando la imagen en un lienzo con ese mismo filtro y
+   leyendo los píxeles: relleno 255,255,255 y letras 0,0,0 exactos.
+   La transparencia no se toca, así que el recorte de la tecla sigue
+   igual de limpio. */
+
+.btn-enter {
+  display: block;
   /* margin-top:auto empuja el botón abajo: todas las tarjetas lo alinean
-     aunque sus descripciones tengan distinto largo */
+     aunque sus descripciones tengan distinto largo. Esto lo heredamos
+     del botón anterior, que lo necesitaba por lo mismo. */
   margin-top: auto;
-  box-shadow: calc(4px * var(--u)) calc(4px * var(--u)) 0 0 var(--lima-sombra);
-  transition: none;
+  width: calc(50px * var(--u));
+  /* line-height:0, el mismo caso que en .boton-inicio: sin esto sobran
+     unos 4px entre el dibujo y el borde de la tarjeta. */
+  line-height: 0;
 }
 
-.proyecto-card .btn:hover,
-.proyecto-card .btn:focus-visible {
-  background-color: #c6ff4a;
+.btn-enter img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Estas dos deshacen lo que le llega de .proyecto-card img,
+     que está pensada para las miniaturas cuadradas y le aplica
+     aspect-ratio: 1/1 + object-fit: cover. La tecla mide 859x693, o sea
+     que NO es cuadrada: sin esto el navegador la metía a la fuerza en un
+     cuadrado y le recortaba un 19% por los lados.
+     El border-radius se anula por lo mismo: aquí no hay foto que redondear,
+     el dibujo ya trae sus propias esquinas.
+
+     Va 859/693 (el tamaño real del archivo) y NO "auto". Con "auto"
+     también se quitaba el cuadrado, pero se perdía algo más: "auto" tapa
+     la proporción que el navegador saca de los atributos width/height del
+     HTML, así que mientras la imagen no estuviera descargada el hueco
+     medía 0 de alto y la fila daba un salto al llegar. Se nota desde que
+     la tecla lleva loading="lazy", porque ahora tarda más en llegar.
+     Medido: 40x0 con "auto", 40x32 con la proporción puesta. */
+  aspect-ratio: 859 / 693;
+  border-radius: 0;
+  /* La sombra va como drop-shadow y NO como box-shadow: box-shadow
+     dibujaría la sombra del rectángulo que ocupa la imagen, y aquí el
+     rectángulo es casi todo transparente. drop-shadow sigue el recorte
+     real del dibujo, así que la sombra tiene la forma de la tecla.
+     Tiene que ir DENTRO del mismo filter, porque filter es una sola
+     propiedad: si se escribiera en una segunda línea sustituiría a la
+     anterior en vez de sumarse. */
+  /* brightness(0.75) baja el blanco a un gris claro, rgb(191,191,191).
+     No es solo estética, arregla algo: el verde del hover es MÁS OSCURO
+     que el blanco puro, así que con el blanco de antes el botón parecía
+     apagarse al pasar el ratón en vez de encenderse. El punto de corte
+     está sobre 0.80; por debajo, el verde pasa a ser el estado más
+     claro de los dos y la pulsación se lee como un "se enciende".
+     Las letras no se tocan: ya eran negro puro y 0 por 0.75 sigue
+     siendo 0. Sobre el morado de la tarjeta el gris da 8,06:1 de
+     contraste, de sobra. */
+  filter: grayscale(1) contrast(3) brightness(0.75)
+    drop-shadow(calc(2px * var(--u)) calc(2px * var(--u)) calc(2px * var(--u)) rgba(0, 0, 0, 0.55));
 }
 
-.proyecto-card .btn:active {
-  /* Se desplaza justo lo que mide su sombra: parece que se hunde */
-  transform: translate(calc(4px * var(--u)), calc(4px * var(--u)));
-  box-shadow: none;
+/* Al apuntarlo con el ratón o pulsarlo con el dedo se quita el filtro y
+   la tecla sale tal cual viene en el archivo: rellena de verde con la
+   palabra "Enter" y la flecha oscuras.
+   :active está en la lista por el móvil: allí no hay ratón y el dedo
+   solo produce :active, así que sin él la pulsación no se vería.
+   Sin transición, igual que el botón anterior: el cambio es seco.
+
+   Aquí NO se puede poner filter: none, que era lo que había antes: eso
+   se llevaría por delante también la sombra. Se repite el drop-shadow
+   solo, sin el blanco y negro. */
+.btn-enter:hover img,
+.btn-enter:focus-visible img,
+.btn-enter:active img {
+  filter: drop-shadow(calc(2px * var(--u)) calc(2px * var(--u)) calc(2px * var(--u)) rgba(0, 0, 0, 0.55));
 }
 
 /* --- Tarjetas de proyectos aún sin publicar --- */
@@ -913,16 +1591,29 @@ main {
   width: 100%;
 }
 
-.texto-carga {
-  font-family: 'Press Start 2P', 'Courier New', monospace;
+/* OJO con el selector: lleva .proyecto-card delante a propósito.
+   "LOADING" es un <p> que vive dentro de una .proyecto-card, así que la
+   regla .proyecto-card p también lo alcanza. Entre dos reglas, gana la
+   más específica, y .proyecto-card p (una clase + una etiqueta) pesa más
+   que .texto-carga (una clase sola): le estaba pisando la tipografía y
+   el color, y este texto nunca llegó a salir verde ni en píxeles.
+   Con .proyecto-card .texto-carga son dos clases, y ahora sí gana. */
+.proyecto-card .texto-carga {
+  font-family: var(--tipo-pixel);
   font-size: calc(1rem * var(--u));
   color: var(--lima);
   margin: 0;
 }
 
-/* Los puntos aparecen de uno en uno, como en una carga real.
-   Se recortan con clip-path en vez de animar el texto: así ocupan
-   siempre el mismo ancho y "LOADING" no se mueve de sitio. */
+/* Los tres puntos de "LOADING...", apareciendo de uno en uno en bucle.
+   Están en el CSS y no en el HTML porque forman parte del dibujo de la
+   pantalla de carga, no del texto.
+   En vez de ir escribiendo los puntos, se escriben los tres de golpe y
+   se van DESTAPANDO con clip-path. Así el hueco mide siempre lo mismo y
+   la palabra "LOADING" no se mueve de sitio a cada punto.
+   steps(4, jump-none) son los cuatro estados: 0, 1, 2 y 3 puntos.
+   width: 3ch reserva el ancho de los tres; sin esto no habría nada que
+   destapar. */
 .texto-carga::after {
   content: "...";
   display: inline-block;
@@ -936,12 +1627,32 @@ main {
   to   { clip-path: inset(0 0 0 0); }
 }
 
+/* Los puntos laten para todo el mundo MENOS para quien le ha pedido a su
+   sistema operativo que no le muevan las cosas (en Mac, Accesibilidad >
+   Pantalla > Reducir movimiento). No es un capricho de accesibilidad
+   abstracto: ese interruptor lo activa gente a la que el movimiento
+   repetido le produce mareo o migraña, y aquí el bucle no para nunca.
+
+   El tambaleo del ají y el dedo del cursor ya lo consultaban; la cinta de
+   logos NO, y sigue sin hacerlo (ver el comentario de .slide-track, que
+   lo explica).
+
+   Al quitar la animación NO desaparecen los puntos: el clip-path que los
+   iba tapando venía solo de ella, así que sin animación se ve "LOADING..."
+   entero y quieto. El ancho de 3ch ya estaba reservado, así que nada se
+   mueve de sitio. */
+@media (prefers-reduced-motion: reduce) {
+  .texto-carga::after {
+    animation: none;
+  }
+}
+
 .barra-carga {
   width: 80%;
   max-width: calc(220px * var(--u));
   height: calc(20px * var(--u));
   padding: calc(3px * var(--u));
-  background-color: #0d0a14;
+  background-color: var(--fondo-pixel);
   box-shadow:
     0 calc(-4px * var(--u)) 0 0 var(--marco-borde),
     0 calc(4px * var(--u)) 0 0 var(--marco-borde),
@@ -953,52 +1664,29 @@ main {
   display: block;
   height: 100%;
   background-color: var(--lima);
-  /* steps() en vez de una transición suave: la barra avanza a saltos,
-     como si se rellenara bloque a bloque */
-  animation: llenar-barra 2.4s steps(10, end) infinite;
+  /* La barra está quieta. El 60% es obligatorio, no decorativo: este
+     <span> es un bloque, y un bloque sin ancho se estira hasta llenar su
+     caja. Sin esta línea la barra saldría al 100%, verde entera, con
+     pinta de carga terminada justo debajo de la palabra "LOADING". */
+  width: 60%;
 }
 
-@keyframes llenar-barra {
-  0%   { width: 0; }
-  90%  { width: 100%; }
-  100% { width: 100%; }
-}
-
-.nota-carga {
-  font-family: 'VT323', 'Courier New', monospace;
+/* Mismo caso que .texto-carga: necesita .proyecto-card delante para
+   ganarle a .proyecto-card p. */
+.proyecto-card .nota-carga {
+  font-family: var(--tipo-retro);
   font-size: calc(1.2rem * var(--u));
   letter-spacing: calc(2px * var(--u));
-  color: #e8e6dd;
+  color: var(--texto-suave);
   margin: 0;
-  animation: parpadeo 1.6s steps(1, end) infinite;
-}
-
-@keyframes parpadeo {
-  0%, 60%   { opacity: 1; }
-  61%, 100% { opacity: 0.25; }
-}
-
-/* Quien haya pedido menos movimiento en su sistema ve la carga quieta */
-@media (prefers-reduced-motion: reduce) {
-  .texto-carga::after,
-  .barra-carga span,
-  .nota-carga {
-    animation: none;
-  }
-  .barra-carga span {
-    width: 60%;
-  }
-  .texto-carga::after {
-    clip-path: none;
-  }
 }
 
 /* ============================================================
    BOTÓN "HIRE ME"
    Último bloque de la página: la llamada a la acción.
-   Reutiliza el mismo truco de relieve que los botones "View project":
-   una sombra dura y desplazada; al pulsar, el botón se mueve justo esos
-   píxeles y la sombra desaparece, así que parece que se hunde.
+   El truco del relieve: una sombra dura y desplazada; al pulsar, el botón
+   se mueve justo esos píxeles y la sombra desaparece, así que parece que
+   se hunde.
    ============================================================ */
 
 .contenedor-hire {
@@ -1021,13 +1709,37 @@ main {
      scale(0.80) de las tarjetas; al quitar ese scale dejó de hacer falta.) */
   padding: 66px 20px 80px;
   width: 100%;
-  /* Cursor personalizado, solo dentro de esta sección. Los dos números son
-     el "punto caliente": el píxel de la imagen que de verdad hace clic.
-     21 y 6 son la punta del dedo índice, medida sobre el PNG.
-     El 'pointer' del final es el respaldo: si el navegador no puede cargar
-     la imagen (o la descarta por tamaño), al menos sale la manita del
-     sistema en vez de la flecha. */
-  cursor: url('./assets/cursor.png') 21 6, pointer;
+}
+
+/* Cursor personalizado, solo dentro de esta sección. Los dos números son
+   el "punto caliente": el píxel de la imagen que de verdad hace clic.
+   21 y 6 son la punta del dedo índice, medidos sobre el archivo de 128x128.
+   Si algún día se cambia la imagen del puntero, hay que mantener ese
+   tamaño o volver a medir esos dos números Y los de main.js (PUNTA_X y
+   PUNTA_Y, que son 21/128 y 6/128).
+
+   El 'pointer' del final es el respaldo, y aquí importa más que antes:
+   la imagen es WebP, y no todos los navegadores aceptan WebP como cursor
+   de CSS aunque sí la enseñen como imagen normal. En el que no pueda,
+   sale la manita del sistema en vez de la flecha y no se rompe nada.
+   El cursor animado de main.js no depende de esto: ese es un <img> de
+   verdad y el WebP le funciona en cualquier navegador.
+
+   Va dentro de (pointer: fine), que quiere decir "hay un puntero preciso,
+   o sea un ratón o un lápiz". Es EXACTAMENTE la misma condición que usa
+   main.js para decidir si monta el cursor animado, así que las dos
+   mitades del efecto se encienden y se apagan juntas.
+
+   Sin esta envoltura, el móvil seguía declarando el cursor. En un
+   teléfono de verdad no se ve, porque no hay puntero que dibujar, pero
+   sí aparecía al probar la versión móvil desde el inspector, donde el
+   ratón es real aunque la pantalla se simule táctil. El aviso lo dio
+   Sofía. Nótese que la condición NO es el ancho: un portátil con
+   pantalla táctil y ratón sigue teniendo puntero fino y lo conserva. */
+@media (pointer: fine) {
+  .contenedor-hire {
+    cursor: url('./assets/pointer.webp') 21 6, pointer;
+  }
 }
 
 /* Esta clase la pone el JavaScript solo cuando ha conseguido crear el
@@ -1068,7 +1780,6 @@ main {
   display: block;
   width: 100%;
   height: auto;
-  /* image-rendering: la imagen es pequeña y se vería borrosa suavizada */
   animation: dedo-clic 1.4s ease-in-out infinite;
   transform-origin: top center;
 }
@@ -1093,8 +1804,7 @@ main {
 
 .hire-btn {
   display: inline-block;
-  /* line-height:0 quita el hueco fantasma que deja el navegador debajo de
-     una imagen por tratarla como texto */
+  /* line-height:0, el mismo caso que en .boton-inicio */
   line-height: 0;
   text-decoration: none;
   /* 'inherit' para heredar el cursor personalizado de .contenedor-hire.
@@ -1145,11 +1855,11 @@ main {
 
 /* Marco de foco visible para quien navega con el teclado */
 .hire-btn:focus-visible {
-  outline: 4px solid var(--lima, #a6e22e);
+  outline: 4px solid var(--lima);
   outline-offset: 6px;
 }
 
-/* Si la persona ha pedido menos movimiento en su sistema, quitamos la
+/* Si la persona ha pedido menos movimiento en su sistema, se quita la
    ANIMACIÓN pero no la respuesta del botón: el cambio pasa a ser
    instantáneo en vez de progresivo. El desplazamiento al pulsar no es
    decoración, es la señal de que el clic se ha registrado, así que se
@@ -1166,11 +1876,18 @@ main {
 
 .arrow {
   position: absolute;
-  top: 30%;
+  /* 50% es el centro vertical de .carousel-wrapper, que mide exactamente lo
+     mismo que la tarjeta. El translateY(-50%) de la línea siguiente descuenta
+     la mitad de la propia flecha, así que lo centrado acaba siendo su centro
+     y no su borde de arriba: las dos piezas van juntas o no centra.
+     Aquí ponía 30%, y ESO era lo que subía las flechas: nada las empujaba
+     desde fuera. Medido a 1440px, su centro caía 101px por encima del centro
+     de la tarjeta; con 50% la diferencia es de 1px. */
+  top: 50%;
   transform: translateY(-50%);
   z-index: 2;
   background: none;
-  color: #ffffff;
+  color: var(--blanco);
   border: none;
   font-size: 50px;
   width: 40px;
@@ -1193,130 +1910,9 @@ section {
 }
 
 
-.contenedor-contacto {
-  background-color: #1a1a1a;
-  border-radius: 16px;
-  padding: 60px 20px;
-  /* Antes: margin 40px auto 40px 5%. Con width 100% el margen izquierdo
-     del 5% empujaba la caja fuera de la pantalla por la derecha. */
-  margin: 40px auto;
-  max-width: 1200px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: calc(100% - 40px);
-}
-
-
-.contacto-wrapper {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 30px;
-  width: 100%;
-}
-
-
-/* min-width: 0 anula el min-width:auto que traen los items flex por
-   defecto y que les impide encogerse por debajo de su contenido:
-   es lo que hacía que el formulario desbordara en anchos pequeños. */
-.contacto-izquierda {
-  flex: 1 1 40%;
-  min-width: 0;
-}
-
-.contacto-izquierda h2 {
-  font-size: 2.5rem;
-  margin-bottom: 10px;
-  color: #ffffff;
-}
-
-.contacto-izquierda p {
-  font-size: 16px;
-  margin-bottom: 20px;
-  color: #ffffff;
-}
-
-
-.asuntos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.btn-asunto {
-  padding: 10px 16px;
-  background-color: #333333;
-  border: 2px solid #555555;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s;
-  font-size: 14px;
-  color: #ffffff;
-}
-
-.btn-asunto.seleccionado,
-.btn-asunto:hover {
-  background-color: #faa525;
-  color: rgb(0, 0, 0);
-
-}
-
-.contacto-derecha {
-  flex: 1 1 50%;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-
-.formulario-contacto {
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-  width: 100%;
-}
-
-/* Sin esto el usuario puede arrastrar el textarea a lo ancho y romper la caja */
-.formulario-contacto textarea {
-  resize: vertical;
-}
-
-.formulario-contacto input,
-.formulario-contacto textarea {
-  /* Los input traen un ancho propio por su atributo size; sin width 100%
-     no se encogen y sacan el formulario de la caja */
-  width: 100%;
-  max-width: 100%;
-  padding: 12px;
-  border-radius: 8px;
-  border: 1.5px solid #555555;
-  font-size: 14px;
-  background-color: #333333;
-  color: #ffffff;
-}
-
-.btn-enviar {
-  background-color: #faa525;
-  color: white;
-  border: none;
-  padding: 12px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 16px;
-  transition: background 0.3s;
-}
-
-.btn-enviar:hover {
-  background-color: #8e4de3;
-}
-
-
 /* Fila de iconos del pie, centrada sobre el texto de copyright.
    El tamaño y el efecto al pasar el ratón NO se definen aquí: los traen
-   los enlaces con la clase .icono-contacto, la misma de la cabecera.
-   Antes había aquí un '.iconos-sociales img { width: 36px }' que se ha
-   quitado porque pisaba ese tamaño compartido. */
+   los enlaces con la clase .icono-contacto, la misma de la cabecera. */
 .iconos-sociales {
   display: flex;
   justify-content: center;
@@ -1328,59 +1924,94 @@ section {
 
 
 footer {
-  background-color: #000000;
-  color: #ffffff;
+  background-color: var(--negro);
+  color: var(--blanco);
   text-align: center;
   padding: 10px;
 }
 
+/* El aviso de copyright. Va en gris medio y con la letra más fina para
+   que no compita con el resto: es el dato menos importante de la página.
+
+   El gris se escribe como blanco con transparencia y no como un gris
+   fijo a propósito: así es el negro del footer el que lo apaga, y si
+   algún día cambia ese fondo el texto se adapta solo. Sobre el negro
+   actual, el 55% da un rgb(140,140,140) y un contraste de 6,2:1, muy
+   por encima del 4,5 que pide la norma de accesibilidad.
+
+   font-weight: 300 no es un adelgazamiento falso: Helvetica Neue trae
+   una variante Light de verdad. Comprobado midiendo el texto, que pasa
+   de 240,2 a 227,7px de ancho al cambiar el peso, o sea que el
+   navegador cambia de cara y no la deforma. En un equipo sin Helvetica
+   Neue se queda en Arial normal, sin estropear nada. */
+footer p {
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 300;
+}
+
+/* La hamburguesa en ESCRITORIO: solo existe para estar apagada.
+   Todo lo demás (dónde se coloca, su tamaño, su color y su z-index) lo
+   declara la media query del móvil, que es el único sitio donde este botón
+   llega a verse. Aquí había una copia de esas cinco propiedades que el
+   móvil volvía a escribir una por una, así que no decidían nada.
+
+   Las cuatro de abajo sí hacen falta, y son nuevas: desde que la
+   hamburguesa es un <button> y no un <div>, el navegador le aplica su
+   propio estilo de control (fondo gris, borde en relieve y un padding que
+   nadie pidió). Esto lo apaga y deja la caja igual que antes del cambio.
+   El appearance va aparte de background y border porque Safari en iOS
+   redondea y sombrea los botones por su cuenta, y eso los otros dos no lo
+   quitan. Es justo el navegador donde más se usa este menú. */
 .menu-toggle {
-    display: none;
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    cursor: pointer;
-    z-index: 1000;
-  }
+  display: none;
+  background: none;
+  border: none;
+  padding: 0;
+  -webkit-appearance: none;
+  appearance: none;
+}
 
-    .menu-toggle span {
-    display: none;
-    width: 25px;
-    height: 3px;
-    background-color: white;
-    margin: 5px 0;
-  }
+/* Las tres barras. El width SÍ se queda aquí y es la única de las cinco
+   que sobrevivió al repaso: el móvil no lo vuelve a declarar, así que los
+   25px salen de esta línea. El alto, el color y el margen sí los repite
+   allí, con el naranja del sitio en lugar del blanco que había aquí. */
+.menu-toggle span {
+  display: none;
+  width: 25px;
+}
 
-.close-menu {
-    display: none;;
-      font-size: 28px;
-    font-weight: bold;
-    align-self: flex-end;
-    cursor: pointer;
-    color: #ffffff;
-  }
 
 @media (max-width: 768px){
 
   .carousel {
-    padding: 10px 50px;
+    /* Los 50px laterales eran el hueco de las flechas, y en móvil no hay
+       flechas: se desliza con el dedo. Bajan a 10px, que es lo que el
+       carril necesita para no pegarse al borde. Solo con esto la tarjeta
+       recupera 80px de ancho. */
+    padding: 10px;
+    /* El hueco vuelve a píxeles: el 7.967% de escritorio compensaba el
+       espacio que dejaba el scale, y aquí no hay scale que compensar. */
+    gap: 12px;
     /* Aquí las tarjetas no van escaladas, así que el snap sí encaja y
        ayuda al deslizar con el dedo (en móvil no hay flechas).
-       scroll-padding-left avisa de que el carril empieza tras los 50px
-       de padding: sin esto el navegador se auto-desplazaba 52px. */
+       scroll-padding-left avisa de dónde empieza el carril: tiene que
+       valer lo mismo que el padding de arriba, o el navegador se
+       auto-desplaza al cargar. */
     scroll-snap-type: x mandatory;
-    scroll-padding-left: 50px;
+    scroll-padding-left: 10px;
   }
 
+  /* El padding lateral se va del todo. Esos 100px de escritorio eran el
+     carril de las flechas, y en móvil no hay flechas: se desliza con el
+     dedo. Sin ellos la tarjeta recupera 200px de ancho.
+     Aquí había además una copia literal de otras cinco propiedades de la
+     regla de escritorio (position, overflow, width, max-width y
+     box-sizing), con los mismos valores. No hacían nada: una regla de
+     media query solo necesita escribir lo que CAMBIA; lo demás ya lo
+     hereda de la de arriba. Se han quitado las cinco. */
   .carousel-wrapper {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  max-width: 100%;
-  margin: 0px;
-  box-sizing: border-box;
-  padding: 0px 30px
-}
+    padding: 0;
+  }
 
   /* Una tarjeta por pantalla, dejando asomar la siguiente para que se
      vea que el carrusel se desliza. A la mitad del ancho el titular
@@ -1390,41 +2021,84 @@ footer {
        a su tamaño completo. Con este único valor vuelven a su medida
        original todos los textos, paddings y bordes de la tarjeta. */
     --u: 1;
-    flex: 0 0 78%;
+    /* Una tarjeta protagonista y un trozo de la siguiente asomando, que
+       es la señal de que el carrusel se desliza. El 78% de antes, sobre
+       un carril mucho más estrecho, dejaba entrar casi tres. */
+    flex: 0 0 85%;
     padding: 14px;
-  }
-
-  /* El hueco vuelve a píxeles: el 7.967% de escritorio compensaba el
-     espacio que dejaba el scale, y aquí no hay scale que compensar. */
-  .carousel {
-    gap: 12px;
   }
 
   .proyecto-card:hover {
     transform: translateY(-6px);
   }
 
+  /* Los tres textos de la tarjeta bajan un punto cada uno para que la
+     imagen lleve el peso. El titular sigue por encima de la descripción,
+     que es lo que marca la jerarquía. */
   .proyecto-card h3 {
-    font-size: 0.7rem;
+    font-size: 1rem;
+    /* 2px abajo, no 8. El hueco que se VE no son los 2px: cada línea de
+       texto lleva media interlínea de aire sobrante por arriba y por
+       abajo (aquí 3,2px en el título y 3,6px en la descripción), y eso
+       se suma siempre. Con 2px el hueco visible queda en 8,8px. */
+    margin: 14px 0 2px;
   }
+
+  /* margin-top: 0 es la clave del hueco entre el título y este texto.
+     El navegador le pone a todo <p> un margen superior por defecto (aquí
+     12,8px, su propio 1em) que se SUMA a los 2px que deja el título por
+     abajo en vez de fusionarse con ellos, porque la tarjeta es un
+     contenedor flex y ahí los márgenes seguidos no se colapsan.
+     Con el 0 el hueco lo manda solo el título: quedan 8,8px vistos
+     arriba contra 25,6px abajo, y así la descripción se lee pegada al
+     título y no al botón. */
+  .proyecto-card p {
+    font-size: 0.8rem;
+    /* Repetido a propósito, no sobra. La regla base bajó a 1.4 para
+       apretar la descripción SOLO en escritorio, y como el HTML y la
+       zona base son compartidos, sin esta línea el cambio bajaría
+       también aquí. Declararlo otra vez deja el móvil como estaba.
+       Para aplicar el mismo apretón en el móvil, cambiar este
+       1.5 por 1.4 y listo. */
+    line-height: 1.5;
+    margin-top: 0;
+    margin-bottom: 22px;
+    /* Un gris, no el blanco roto de --texto-suave (#e8e8e8). Sobre el
+       morado de la tarjeta ese blanco da 12,09:1 de contraste, tanto
+       que la letra parece más gruesa de lo que es (va en peso normal,
+       400). --texto-apagado (#cfcfcf) baja a 9,51:1: sigue muy por
+       encima del mínimo legal de 4,5:1 y deja que el titular lila
+       mande. Es el mismo gris que ya usan los datos de la ficha. */
+    color: var(--texto-apagado);
+  }
+
+  /* El botón ENTER no necesita regla propia en móvil: su ancho sale de
+     calc(50px * var(--u)) y aquí --u vale 1, así que se ve a 50px,
+     por encima del mínimo recomendado para el dedo, que son 44. */
 
   .proyecto-card-cargando {
     min-height: 300px;
   }
 
-  .texto-carga {
+  /* También con .proyecto-card delante, por lo mismo: estar dentro de un
+     @media no da prioridad ninguna, así que sin esto .proyecto-card p
+     seguiría ganándole el tamaño. */
+  .proyecto-card .texto-carga {
     font-size: 0.85rem;
   }
-
-  .arrow {
-    display: block;
-  }  
 
   #presentacion {
     height: 100vh;
     /* evita el salto por la barra del navegador en iOS/Android */
     height: 100svh;
-    padding: 20px 10px;
+    /* Una de las dos mitades del hueco entre el vídeo y la ficha; la otra
+       es el padding-top de #sobre-mi, más abajo. Entre las dos suman 56px.
+       Este margen viene de la regla "section { margin-bottom: 40px }",
+       que afecta a TODAS las secciones; por eso se ajusta aquí, en
+       #presentacion, y no allí: así solo se mueve este hueco y no los de
+       las demás secciones.
+       Para dar más o menos aire entre el vídeo y la ficha, este número. */
+    margin-bottom: 32px;
   }
 
   /* Sobre mí pasa a una sola columna */
@@ -1433,18 +2107,51 @@ footer {
     gap: 2rem;
   }
 
-  /* La ficha se centra y no se estira a todo el ancho */
+  /* Invertir el orden: primero la ficha, después el título y el texto.
+     En el HTML el texto va antes que la ficha, porque es el orden que
+     manda en escritorio (texto a la izquierda, ficha a la derecha).
+     'order' permite cambiar SOLO cómo se pintan, sin tocar el HTML y
+     sin afectar al escritorio.
+     El <h2> "About me" viaja con el texto porque está dentro de
+     .sobre-mi-texto, así que baja junto con él. */
+  /* Además se centra y no se estira a todo el ancho. */
   .ficha {
+    order: 1;
     max-width: 340px;
     width: 100%;
     margin: 0 auto;
   }
 
+  /* La ficha mide 904px de alto y eso es mucho en un móvil. OJO: la
+     propia .ficha tiene padding 0, así que no hay nada que recortar ahí.
+     Todo el alto lo ponen sus piezas por dentro, y sobre todo las filas:
+     son 8, y cada una lleva 0,55rem arriba y abajo. Ese es el grueso.
+     Se recorta solo el espacio VERTICAL; el de los lados (1rem) se queda,
+     porque es el que separa el texto del borde de la ficha. */
+  .ficha-titulo {
+    padding: 0.6rem 1rem;
+  }
+
+  .ficha-foto {
+    padding: 0.75rem 1rem 0.5rem;
+  }
+
+  .ficha-seccion {
+    padding: 0.35rem 1rem;
+  }
+
+  .ficha-fila {
+    padding: 0.35rem 1rem;
+  }
+
+  .sobre-mi-texto {
+    order: 2;
+  }
+
   /* En móvil todos los títulos de sección bajan al mismo tamaño */
   #sobre-mi h2,
   .titulo-skills,
-  .contenedor-proyectos h2,
-  .contacto-izquierda h2 {
+  .contenedor-proyectos h2 {
     font-size: 2rem;
   }
 
@@ -1463,48 +2170,74 @@ footer {
     object-position: center;
   }
 
-  /* Fallback: si aún no existe hero-mobile.mp4 se usa el horizontal,
-     completo y centrado, en vez de recortado al 30% */
+  /* Red de seguridad, no código pendiente: hero-mobile.mp4 existe. Esta
+     clase la pone main.js SOLO si ese archivo falla al cargar, y entonces
+     el horizontal se ve completo y centrado en vez de recortado. */
   #presentacion.hero-sin-version-movil .video-presentacion {
     object-fit: contain;
   }
 
-    .cabecera-izquierda {
+  /* El padding pasa de "5px" a "5px 0": se van los 5px de los LADOS y se
+     quedan los de arriba y abajo.
+     Esos 5px laterales se sumaban a los 2rem (32px) que el header ya pone
+     por su cuenta, así que el logo empezaba a 37px del borde en vez de a
+     32px y parecía despegado de la izquierda. Ahora arranca justo en el
+     margen del header, igual que en escritorio. */
+  .cabecera-izquierda {
     display: inline-flex;
-    padding: 5px;
+    padding: 5px 0;
     width: 100%;
-  }
-
-    .cabecera-izquierda .logo img {
-    height: 40px;
-    width: auto;
-  }
-
-  .cabecera-derecha, .nav {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    display: none;;
   }
 
   /* Hace del header el punto de referencia de la hamburguesa. Sin esto,
      al ser 'absolute', se posicionaba respecto al borde de la PÁGINA, y
-     sus 20px desde arriba no tenían relación con el alto del header. */
-  header {
-    position: relative;
+     sus 20px desde arriba no tenían relación con el alto del header.
+
+     El padding lateral baja de 2rem (32px, el valor de escritorio) a
+     --margen-movil, porque 32 se comían el 16% del ancho en una pantalla
+     de 390px. Esa misma variable la usa la hamburguesa unas líneas más
+     abajo, y por eso los dos extremos de la barra quedan parejos.
+     Para mover el margen del móvil, se cambia en :root y nada más. */
+  /* En móvil la cabecera mide 74px y no 82: el ají se ve a 32px en vez
+     de a 50. Es el hueco que se le deja al saltar a una sección. */
+  :root {
+    --alto-cabecera: 74px;
   }
 
+  /* Aquí había 'position: relative', y había que cambiarlo: la regla
+     base pasó a sticky, pero esta línea iba después en el archivo y la
+     pisaba, así que la cabecera se habría quedado pegada en escritorio
+     y suelta en el móvil.
+
+     El relative estaba para que la hamburguesa, que va en absoluto,
+     se midiera contra el header y no contra la página. Eso no se pierde:
+     sticky también es una posición, y cualquier posición distinta de
+     'static' sirve de referencia para un hijo absoluto.
+
+     El padding lateral baja de 2rem (32px, el valor de escritorio) a
+     --margen-movil, porque 32 se comían el 16% del ancho en una pantalla
+     de 390px. */
+  header {
+    position: sticky;
+    padding: 1rem var(--margen-movil);
+  }
+
+  /* display: block y no flex, y por eso aquí NO hay flex-direction ni
+     justify-content: los había, y una propiedad de flex dentro de un
+     bloque no la lee nadie. Las tres barras se reparten solas con el
+     margin de 5px que lleva cada <span>. */
   .menu-toggle {
   display: block;
-  flex-direction: column;
-  justify-content: space-between;
   width: 30px;
   height: 25px;
   cursor: pointer;
   z-index: 1001;
-  color: #faa525;
   position: absolute;
-  right: 20px;
+  /* La misma variable que el padding lateral del header. Al ir en
+     absoluto, esta distancia la mide contra el borde de la pantalla y no
+     contra el header, así que sin la variable los dos extremos de la
+     barra se descuadraban al tocar uno solo. */
+  right: var(--margen-movil);
   /* Centrado vertical: el 50% baja su BORDE SUPERIOR hasta la mitad del
      header, y el translateY(-50%) lo sube luego la mitad de su propia
      altura. Así queda centrado sea cual sea el alto del header o el
@@ -1515,106 +2248,256 @@ footer {
 
   .menu-toggle span {
     display: block;
-  height: 3px;
-    background-color: #faa525;
-    margin: 5px 0;;
-  border-radius: 2px;
-
+    height: 3px;
+    background-color: var(--naranja);
+    margin: 5px 0;
+    border-radius: 2px;
   }
-
-   .menu-toggle,
-  .logo {
-    display: block;
-}
-
-.header, nav, .menu-container {
-  position: relative;
-}
-
 
   .cabecera-derecha {
     display: none;
   }
 
-    nav {
+  /* Estas cuatro propiedades estaban partidas en dos reglas "nav"
+     separadas, con otra regla en medio. No se pisaban (cada una ponía
+     cosas distintas), así que juntarlas no cambia nada: solo evita tener
+     que leer dos sitios para saber qué le pasa al nav. */
+  nav {
+    position: relative;
     display: flex;
     justify-content: space-between;
     align-items: center;
-}
+  }
 
+   /* El ají baja de los 50px de escritorio a 32px de alto. El ancho va
+      en "auto" para que el navegador lo calcule solo a partir de la
+      proporción del archivo (741x612), así no se deforma. */
    .logo {
-    height: 40px;
+    height: 32px;
     width: auto;
     display: block;
 }
-.nav-links {
-  list-style: none;
-  padding: 80px 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 200px;
-  height: 20%;}
+/* ===================================================================
+   MENÚ DE PANTALLA COMPLETA, ESTILO RUEDA
+   Solo móvil. En escritorio este menú ni se usa ni se ve.
+   =================================================================== */
 
+  /* El panel ocupa ahora toda la pantalla, no el 80%.
 
-.nav-links a {
-    color: #faa525;
-    padding: 1.5rem;
-    margin: 1rem 0;
+     100svh y no 100vh: "vh" mide la pantalla SIN descontar las barras
+     del navegador móvil, así que un menú de 100vh se corta por abajo
+     justo donde está la "X". "svh" mide el alto realmente visible.
+
+     El fondo deja de ser negro puro: 0,92 de opacidad son un 8% de
+     transparencia. Es poco a propósito, lo justo para intuir que la
+     página sigue ahí detrás sin que sus colores compitan con los
+     botones. Para subir o bajar ese efecto, el último número. */
+  .cabecera-menu {
+    width: 100%;
+    height: 100svh;
+    background-color: rgba(0, 0, 0, 0.92);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ---- La rueda ----
+     Una columna que se desliza con el dedo y en la que siempre queda
+     una opción clavada en el centro (scroll-snap).
+
+     El relleno de arriba y de abajo lo calcula main.js, no el CSS: para
+     que la PRIMERA y la ÚLTIMA opción puedan llegar al centro hace
+     falta un hueco que mida exactamente media rueda menos medio botón,
+     y eso depende del alto de las imágenes, que aún no existen. Al
+     medirlo en caliente funciona con cualquier tamaño que tengan. */
+  .cabecera-menu .nav-links {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    height: auto;
+    gap: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    /* Sin barra de desplazamiento: la rueda ya se explica sola */
+    scrollbar-width: none;
+    /* Corta el "encadenado" del desplazamiento. Por defecto, cuando una
+       zona que se desliza llega a su tope, el navegador le pasa el
+       movimiento sobrante al elemento de detrás: así, al llegar al
+       final de la rueda, la página del fondo empezaba a moverse.
+       Con "contain" el gesto se queda aquí dentro y muere al llegar
+       al tope, que es lo correcto: el fondo no debe accionarse. */
+    overscroll-behavior: contain;
+  }
+
+  .cabecera-menu .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Cada opción se clava por su CENTRO, no por su borde: así la que
+     elige el usuario queda a media altura de la pantalla. */
+  .cabecera-menu .nav-links li {
+    scroll-snap-align: center;
+    flex: 0 0 auto;
+    transition: transform 0.25s ease, filter 0.25s ease;
+    /* Estado de reposo: encogida y apagada. Es el de las opciones que
+       NO están elegidas, que son dos de las tres en todo momento. */
+    transform: scale(0.78);
+    filter: grayscale(1) brightness(0.55);
+  }
+
+  /* La opción centrada, la que el usuario está eligiendo: tamaño
+     completo y colores intactos. La clase la pone main.js al deslizar. */
+  .cabecera-menu .nav-links li.centro {
+    transform: scale(1);
+    filter: none;
+  }
+
+  .cabecera-menu .nav-links li a {
+    display: block;
     text-decoration: none;
-    font-weight: bold;
   }
 
-.nav-links a:hover {
-  color: #ffffff;
+  /* El botón se ve a 205px de ancho; el archivo mide 900. Esa reserva
+     de más de 4x es lo que hace que no se vea borroso en pantallas
+     densas. min() coge el menor de los dos: manda 205px salvo en
+     móviles estrechos, donde el 56% del ancho de pantalla es menos y
+     evita que el botón toque los bordes.
+
+     OJO con la proporción: height:auto respeta la del archivo, que es
+     900x240 = 3,75 a 1. Al reducir el ancho, el alto baja en la misma
+     medida, así que el botón se ve más pequeño pero con la MISMA
+     forma. Si algún día hay que verlo más alargado de verdad, no sale
+     de aquí: hay que rehacer el webp con otro lienzo, o poner un alto
+     fijo menor que el que toca, y eso achata los píxeles del dibujo.
+
+     image-rendering: pixelated es obligatorio aquí. Son dibujos de
+     píxeles, y al reducirlos de 900 a 205 el navegador los suavizaría
+     por su cuenta y convertiría los bordes duros en papilla gris. Es
+     el mismo tratamiento que ya lleva el botón HIRE ME. */
+  .cabecera-menu .nav-links li img {
+    display: block;
+    width: min(205px, 56vw);
+    height: auto;
+    image-rendering: pixelated;
   }
 
-.nav-links.nav-open {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  position: absolute; 
-  top: 60px; 
-  right: 0px;
-  background: #1a1a1a;
-  padding: 1rem;
-  border-radius: 5px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-  z-index: 100;
-}
+  /* Aire entre los tres botones. Va en el <li> y no como "gap" de la
+     rueda a propósito: el gap de un contenedor con scroll-snap no
+     cuenta para el anclaje, y los botones se quedarían pegados al
+     centrarse. */
+  .cabecera-menu .nav-links li + li {
+    margin-top: 16px;
+  }
 
- .nav-open {
+  /* ---- Las tres redes, al pie del menú ----
+     Van donde estaba la "X" antigua. flex:0 0 auto las deja con su
+     alto natural, y como la rueda de arriba lleva flex:1 y se queda
+     con todo lo que sobra, esta franja acaba pegada abajo sin
+     necesidad de ningún número fijo. */
+  .menu-redes {
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: center;
+    gap: 22px;
+    /* 3rem y no 2: los sube un poco respecto al borde de abajo. Es el
+       único número que los mueve en vertical. */
+    margin-bottom: 3rem;
+  }
+
+  /* 24px, más pequeños que los 28 de la cabecera: aquí acompañan, no
+     compiten con los botones. El gris y la transición no se repiten
+     porque ya los pone la regla .icono-contacto img. */
+  .menu-redes .icono-contacto img {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* El color vuelve al PULSAR, no al pasar el ratón.
+     En un móvil no hay ratón, y el :hover táctil se comporta mal: en
+     iPhone el primer toque lo activa y se queda pegado hasta que se toca
+     en otro sitio, así que el icono se quedaría encendido para
+     siempre. :active dura exactamente lo que el dedo está apoyado.
+     Es el mismo criterio que sigue el botón HIRE ME. */
+  .menu-redes .icono-contacto:active img {
+    filter: grayscale(0) brightness(1);
+  }
+
+  /* ---- El botón de cerrar ----
+     No hay botón de cerrar aparte: es el MISMO botón de la hamburguesa,
+     que al abrirse el menú cambia lo que enseña. Las tres barras se
+     esconden y sale cerrar.webp en su lugar, sin moverse de sitio.
+
+     La clase "menu-abierto" la pone main.js en el <body>. Hace falta
+     porque la hamburguesa y el panel del menú son hermanos, y el panel
+     va DESPUÉS: desde CSS no se puede mirar hacia atrás para saber si
+     el de al lado está abierto. Desde el <body>, que es antepasado de
+     los dos, sí. */
+  /* 30px, el mismo ancho que tenían las tres barras, para que el botón
+     no cambie de tamaño ni se descoloque al abrirse el menú.
+     pixelated por lo mismo que los otros: es un dibujo de píxeles
+     reducido de 120 a 30, y sin esto saldría emborronado. */
+  .icono-cerrar {
+    display: none;
+    width: 30px;
+    height: auto;
+    image-rendering: pixelated;
+  }
+
+  body.menu-abierto .menu-toggle span {
+    display: none;
+  }
+
+  body.menu-abierto .icono-cerrar {
+    display: block;
+  }
+
+  /* Congela la página mientras el menú está abierto. position:fixed y
+     no solo overflow:hidden porque en iPhone el overflow del <body> se
+     ignora y la página de detrás se seguía moviendo con el dedo.
+     El "top" negativo lo pone main.js: guarda por dónde iba la página
+     para devolverla al mismo sitio al cerrar, porque al pasar a fixed
+     el navegador la soltaría arriba del todo. */
+  body.menu-abierto {
+    position: fixed;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  /* ---- Y esto rescata el botón de cerrar ----
+     Al congelar, el <body> pasa a fixed con un "top" negativo igual a
+     lo que se había bajado: 1500px de scroll = top:-1500. Eso sube el
+     body entero, cabecera incluida, así que la cabecera se iba 1500px
+     por encima del borde de la pantalla... y con ella la X de cerrar,
+     que vive dentro.
+
+     Resultado: abrir el menú en cualquier punto que no fuera el
+     principio de la página dejaba al visitante sin forma de cerrarlo.
+     Medido: la X aparecía en top -1475, y preguntándole al navegador
+     qué elemento hay en ese punto, la respuesta era "nada".
+
+     Esto NO lo ha traído la cabecera pegada: pasaba igual con el
+     'position: relative' que tenía antes. Lo comprobé probando las dos.
+
+     Con position:fixed la cabecera se mide contra la ventana y no
+     contra el body desplazado, así que se queda donde estaba. Medido
+     después del arreglo: la X sigue en top 25 y right 20, exactamente
+     donde estaba antes de abrir, cero salto, y el toque sí la alcanza. */
+  body.menu-abierto header {
+    position: fixed;
+    top: 0;
+    left: 0;
     right: 0;
   }
 
-  .close-menu {
-    display: block;
-    top: 4rem;
-    right: 1rem;
-    background: none;
-    border: none;
-    font-size: 2rem;
-    color: #faa525;
-    cursor: pointer;
+  .nav-open {
+    right: 0;
   }
 
   .arrow {
     display: none;
-  }
-  .proyecto-item {
-    flex: 0 0 100%;
-  }
-
-
-  /* La caja de contacto se ajusta al ancho de pantalla menos un margen
-     de 12px por lado, en vez de intentar mantener los 1200px */
-  .contenedor-contacto {
-    flex-direction: column;
-    padding: 30px 15px;
-    gap: 20px;
-    width: calc(100% - 24px);
-    margin: 24px auto;
   }
 
 
@@ -1631,9 +2514,169 @@ footer {
     margin: 0 10px;
   }
 
+  /* ---- Logos que son una palabra, no un icono ----
+     object-fit: contain encaja el cuadrado ENTERO de 300x300 dentro de
+     la caja. Da igual que el dibujo sea un icono cuadrado o una franja
+     ancha y baja: el cuadrado cabe igual, pero lo que se VE es muy
+     distinto.
+
+     Medido archivo por archivo, los 22 logos (qué parte del ALTO del
+     lienzo ocupa el dibujo, y qué se ve con la caja base de 56px):
+
+        figma                 82%  -> 45px   | icono cuadrado
+        css3 html5 js python  81%  -> 45px   | icono
+        google-ads trello     81%  -> 45px   | icono
+        wordpress vscode      80%  -> 45px   | icono
+        adobe-creative-cloud  80%  -> 45px   | icono
+        miro                  70%  -> 39px   | icono + palabra pequeña
+        prestashop            68%  -> 38px   | icono + palabra pequeña
+        power-bi              38%  -> 21px   | logotipo
+        semrush               36%  -> 20px   | logotipo
+        linux                 35%  -> 20px   | logotipo
+        netlify meta-business 33%  -> 18px   | logotipo
+        git-and-github        23%  -> 13px   | logotipo
+        hubspot shopify       23%  -> 13px   | logotipo
+        slack                 21%  -> 12px   | logotipo
+        vercel                17%  -> 10px   | logotipo
+
+     La corrección es ensanchar la caja: como la altura va en 'auto', al
+     dar más ancho crece todo en proporción y el dibujo sube de tamaño.
+     Cada anchura de aquí abajo está calculada para que el dibujo mida
+     unos 45px de alto, los mismos que figma o css3:
+
+        ancho = 45 / (porcentaje del dibujo)
+
+     El cuadrado sobrante no estorba: '.slider' tiene overflow:hidden y
+     el dibujo va centrado, así que lo que se recorta por arriba y por
+     abajo es transparente.
+
+     Pero esa cuenta tiene un tope. En una pantalla de 390px, pedirle a
+     vercel los 45px de dibujo significa una caja de 265px: dos tercios
+     del ancho del móvil para un solo logo. Se veía desproporcionado.
+
+     Por eso ninguna caja pasa de 110px, que son el 28% de la pantalla
+     y es la misma anchura que ya usa el escritorio para su grupo
+     moderado. Los logotipos muy apaisados se quedan por debajo de los
+     45px, y es inevitable: con un lienzo cuadrado, lo único que se
+     puede hacer crecer es la caja entera. */
+
+  /* Topados en 110px. La fórmula pediría de 136 a 265px y no caben. */
+  .logo-slide[src*="vercel"],
+  .logo-slide[src*="slack"],
+  .logo-slide[src*="shopify"],
+  .logo-slide[src*="hubspot"],
+  .logo-slide[src*="git-and-github"],
+  .logo-slide[src*="meta-business"],
+  .logo-slide[src*="netlify"] {
+    width: 110px;
+  }
+
+  /* El dibujo ocupa entre el 35% y el 38% del lienzo, así que una caja
+     de 98px lo deja en unos 35px, a la altura de los iconos puros. */
+  .logo-slide[src*="linux"],
+  .logo-slide[src*="semrush"],
+  .logo-slide[src*="power-bi"] {
+    width: 98px;
+  }
+
+  /* Dibujo cerca del 69%: son icono + palabra debajo, se quedaban solo
+     un poco por debajo de los iconos puros. 62px los iguala casi. */
+  .logo-slide[src*="prestashop"],
+  .logo-slide[src*="miro"] {
+    width: 62px;
+  }
+
   /* El font-size lo fija la regla agrupada de títulos de sección de arriba */
+  /* ---- La X de cerrar el pop-up de las palabras de About me ----
+     Solo móvil.
+
+     La tarjeta se queda más compacta: el relleno baja de los 14x16 de
+     escritorio a 10x12. Y ya no necesita hueco extra arriba, porque la X
+     se ha salido del interior y ahora monta sobre el borde.
+
+     El texto baja de 0.95rem a 0.85rem SOLO aquí. En móvil la columna
+     del texto es estrecha (196px en una pantalla de 390, porque la
+     imagen se lleva 120 y el gap otros 16), y con la letra de escritorio
+     caben pocas palabras por línea. Con 0.85rem entran unos 3
+     caracteres más por línea y la tarjeta queda más baja.
+     El line-height de la regla base es 1.55 sin unidad, así que se
+     recalcula solo con el nuevo tamaño: no hay que tocarlo. */
+  .tarjeta-wiki {
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+
+  /* Montada sobre el canto, no dentro.
+     Los valores negativos sacan el botón fuera de la caja: con -16px y
+     un icono de 28, unos 10px del dibujo quedan por fuera del borde y
+     el resto por dentro, así que parece pegada al canto superior
+     derecho en vez de flotando en una esquina vacía. */
+  .cerrar-wiki {
+    position: absolute;
+    top: -16px;
+    right: -16px;
+    padding: 0;
+    background: none;
+    border: 0;
+    line-height: 0;
+    cursor: pointer;
+    /* Zona de toque de 40px, bastante mayor que el dibujo de 28: el
+       dedo acierta aunque no apunte fino. */
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+
+    /* IMPRESCINDIBLE. La tarjeta lleva pointer-events:none para que el
+       ratón no "entre" en ella y la haga parpadear. Esa orden la
+       heredan sus hijos, así que sin esta línea la X se vería pero no
+       se podría pulsar con el dedo: los toques la atravesarían.
+       Un descendiente puede volver a activarlos para sí mismo, y eso
+       es lo que hace aquí. */
+    pointer-events: auto;
+  }
+
+  /* El archivo mide 120px y aquí se ve a 28: pixelated evita que el
+     navegador lo suavice, igual que en el menú. */
+  .cerrar-wiki img {
+    width: 28px;
+    height: 28px;
+    image-rendering: pixelated;
+  }
+
+  /* El hueco entre "About me" y "My Skills" eran 106px, repartidos entre
+     tres sitios distintos: los 60px de abajo de #sobre-mi, los 20px de
+     arriba de la sección de logos y los 26,5px que el navegador le pone
+     por su cuenta encima de este título (el margen por defecto de un
+     encabezado, que nadie había tocado).
+     Aquí se recorta el tercero; el primero, unas líneas más abajo. */
   .titulo-skills {
+    margin-top: 16px;
     margin-bottom: 16px;
+  }
+
+  /* Los 60px de arriba y de abajo de #sobre-mi vienen de la clase
+     .contenedor, que es la misma para todas las secciones. En móvil son
+     demasiados por los dos lados: arriba dejaban un salto grande entre
+     el vídeo y la ficha, y abajo separaban en exceso de "My Skills".
+     El selector lleva # (un id), así que gana a .contenedor sin
+     necesidad de nada más. */
+  #sobre-mi {
+    padding-top: 24px;
+    padding-bottom: 32px;
+  }
+
+  /* El "Hire me": el culpable era el padding. En escritorio lleva 66px
+     arriba y 80px abajo, que en un móvil dejan el botón flotando en
+     mitad de la nada.
+     Se mantiene la diferencia entre arriba y abajo que explica el
+     comentario de la regla original: el botón proyecta una sombra de 8px
+     hacia abajo y el ojo la cuenta como parte del botón, así que abajo
+     hace falta un poco más para que el hueco PAREZCA igual.
+     El margen de abajo también baja: separa el botón del pie. */
+  .contenedor-hire {
+    padding: 32px 20px 40px;
+    margin-bottom: 24px;
   }
 
 
@@ -1645,7 +2688,7 @@ footer {
 
 
 /* ============================================================
-   PÁGINA BROMA DEL MODO CLARO (light-mode.html)
+   PÁGINA BROMA DEL MODO CLARO (hehe.html)
 
    Va en esta misma hoja y no en un archivo aparte para que la página
    herede sin esfuerzo el fondo negro, la tipografía y los colores del
@@ -1686,92 +2729,86 @@ footer {
 
 /* --- El error 404 --- */
 
-/* "ERROR 404": el titular.
+/* "404 ERROR": el titular.
 
-   Tipografía: 'Press Start 2P', la MISMA que ya usan los títulos de las
-   tarjetas de proyecto y el texto "LOADING". No traigo ninguna fuente
-   nueva; ya se carga en el <head> de esta página.
+   Tipografía: 'Press Start 2P', la misma del "LOADING" de las tarjetas de
+   proyecto. (Los títulos de las tarjetas NO: esos van en Helvetica
+   negrita, ver .proyecto-card h3.) No es una fuente extra: la declara el
+   @font-face del principio de este archivo.
 
-   Color: blanco, como pediste. Sobre negro da 21:1 de contraste, el
-   máximo posible.
+   Blanco sobre negro: 21:1 de contraste, el máximo posible.
 
-   text-shadow: es el detalle con el que te quería sorprender. Son dos
-   copias del texto, una magenta 2px a la derecha y una cian 2px a la
-   izquierda. Imita la "mala convergencia" de los monitores CRT viejos,
-   cuando los tres cañones de color no acertaban en el mismo punto y las
-   letras salían con los bordes de colores. Si no te gusta, borra solo
-   estas tres líneas: el resto no depende de ellas. */
+   text-shadow son dos copias del texto, magenta 2px a la derecha y cian
+   2px a la izquierda. Imita la "mala convergencia" de los monitores CRT
+   viejos, cuando los tres cañones de color no acertaban en el mismo
+   punto. Es decorativo: se puede borrar sin tocar nada más. */
 .broma-404 {
   margin: 0 0 14px;
-  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-family: var(--tipo-pixel);
   font-size: 2.5rem;
   line-height: 1.3;
-  color: #ffffff;
+  color: var(--blanco);
   text-shadow:
      2px 0 0 rgba(255, 0, 90, 0.55),
     -2px 0 0 rgba(0, 200, 255, 0.45);
 }
 
-/* "LIGHT MODE NOT FOUND": misma tipografía, más pequeña, como pediste.
+/* "LIGHT MODE NOT FOUND": misma tipografía que el titular, a 1,15rem.
 
-   2,5rem -> 1,15rem.
-
-   El lila es #874b8f, el que elegiste: es el mismo del título "About me"
-   (línea 260). Sobre negro da 3,43:1 de contraste.
+   El lila #874b8f es el mismo del título "About me" (#sobre-mi h2), no un
+   color suelto. Sobre negro da 3,43:1 de contraste.
 
    letter-spacing porque esta fuente en tamaño pequeño se lee mejor algo
-   más separada (el mismo recurso que usa .nota-carga en las tarjetas de
-   proyecto). */
+   más separada, el mismo recurso que .nota-carga. */
 .broma-404-sub {
   margin: 0 0 26px;
-  font-family: 'Press Start 2P', 'Courier New', monospace;
+  font-family: var(--tipo-pixel);
   font-size: 1.15rem;
   line-height: 1.8;
   letter-spacing: 2px;
-  color: #874b8f;
+  color: var(--lila);
 }
 
-/* La nota del chiste, con la tipografía de About me, como pediste.
+/* La nota del chiste.
 
-   Aquí NO hay font-family. No es un olvido: la tipografía de About me es
-   la 'sans-serif' que lleva el <body> del sitio (míralo en la línea 12),
-   no una fuente cargada aparte. Si no declaro nada, este párrafo la
-   hereda, que es exactamente lo que quieres. Declarar
-   "font-family: sans-serif" daría el mismo resultado, pero así, el día
-   que cambies la fuente del body, esta nota cambia con ella sola.
+   Aquí NO hay font-family, y no es un olvido: sin declarar nada hereda la
+   --tipo-cuerpo del <body>, la misma de About me. Declararla a mano daría
+   el mismo resultado hoy, pero dejaría de seguirla el día que cambie.
 
-   El tamaño baja de 1,35rem a 1rem. Esto sí es un cambio que no pediste
-   y te lo explico: 1,35rem estaba calculado para VT323, que dibuja las
-   letras muy pequeñas dentro de su espacio. La sans-serif las dibuja
-   mucho más grandes, así que al mismo 1,35rem la nota salía más grande
-   que el propio "LIGHT MODE NOT FOUND" y dejaba de parecer una nota.
-   Con 1rem se ve del mismo tamaño que antes. Si la quieres más grande,
-   cambia solo este número (los párrafos de About me van a 1,25rem).
+   1rem y no los 1,35rem de antes: ese tamaño estaba calculado para VT323,
+   que dibuja las letras muy pequeñas dentro de su espacio. La sans-serif
+   las dibuja mucho más grandes, así que al mismo valor la nota salía más
+   grande que el propio "LIGHT MODE NOT FOUND" y dejaba de parecer una
+   nota. (Los párrafos de About me van a 1,25rem.)
 
-   El color sigue siendo el gris #9a9a9a, y encima lleva la transparencia
-   que pediste: opacity 0.8, o sea que deja pasar un 20% del fondo negro.
-   El resultado en pantalla equivale a un #7b7b7b, que sobre negro da
-   4,96:1 de contraste. 0,8 es el punto más bajo al que puedo bajarlo sin
-   saltarme el mínimo de accesibilidad (en 0,75 se queda en 4,46:1).
-   Si la quieres más transparente o menos, cambia solo ese número.
+   Gris #9a9a9a con opacity 0.8, que deja pasar un 20% del negro de
+   detrás: en pantalla equivale a #7b7b7b, 4,96:1 de contraste. 0,8 es el
+   suelo: en 0,75 cae a 4,46:1 y se salta el mínimo de accesibilidad.
 
-   Ya no hay max-width ni text-wrap aquí: el corte de línea lo manda el
-   <br /> del HTML, que es exactamente donde lo pediste. */
+   Sin max-width ni text-wrap: el corte de línea lo manda el <br /> del
+   HTML. */
 .broma-nota {
-  margin: 0 0 32px;
+  /* Ese 18px del final es el hueco que separa la nota del botón "Back", y
+     es el único sitio donde se controla: el botón no lleva margen propio.
+     Eran 32 y el botón quedaba descolgado, como si fuera otra cosa. El
+     hueco entre "LIGHT MODE NOT FOUND" y esta nota mide 26, así que con
+     18 el botón queda MÁS pegado al texto que el texto a su título: se
+     lee como el final del mensaje, que es lo que es. Esta página no deja
+     otra salida.
+     Vale para escritorio y para móvil: la media query de abajo solo le
+     cambia el tamaño de letra, no el margen. */
+  margin: 0 0 18px;
   font-size: 1rem;
   line-height: 1.5;
-  color: #9a9a9a;
+  color: var(--texto-nota);
   opacity: 0.8;
 }
 
-/* Mismo molde que el botón de enviar del formulario (esquinas de 8px,
-   mismo padding y mismo tamaño de letra), pero en verde.
+/* El botón "Back".
 
-   El verde es #4f7a0d, que NO es un color nuevo: ya estaba en tu CSS como
-   --lima-sombra, la sombra dura de los botones "View project". Así el
-   botón sigue dentro de la paleta del sitio en vez de traer un verde
-   suelto de ninguna parte.
+   El verde #4f7a0d no es un color nuevo: es --lima-sombra, la pareja
+   oscura del verde lima de la sección de proyectos, así que el botón se
+   queda dentro de la paleta del sitio.
 
    Es un <a> y no un <button> porque sí lleva a otra página; por eso hay
    que quitarle el subrayado y darle display:inline-block, que es lo que
@@ -1779,34 +2816,36 @@ footer {
 .btn-volver {
   display: inline-block;
   padding: 12px 28px;
-  background-color: #4f7a0d;
-  color: #ffffff;
+  background-color: var(--lima-sombra);
+  color: var(--blanco);
   text-decoration: none;
   border-radius: 8px;
-  font-size: 16px;
+  /* 1rem y no 16px: escrito en píxeles fijos era el único texto del sitio
+     que se quedaba fuera de la subida de la letra base. En rem sigue al
+     <html>, o sea 16px en móvil y 17 en escritorio, igual que el resto. */
+  font-size: 1rem;
   transition: background 0.3s;
 }
 
-/* Al pasar el ratón pasa a naranja, con las letras en blanco.
-
-   El naranja es #b2551b, que es EL MISMO naranja de antes (#e16b22) con
-   el brillo bajado: mismo tono (23 grados) y misma saturación (85%), solo
-   que al 70% de brillo en vez de al 88%. Con el claro, las letras blancas
-   se quedaban en 3,32:1 de contraste, por debajo del 4,5:1 que pide la
-   norma; con este suben a 4,99:1.
-   Si lo prefieres más vivo, vuelve a poner #e16b22 en esta línea. */
+/* Al pasar el ratón pasa al naranja del ají. El verde es su color
+   principal y no cambia: el naranja sale solo al pasar por encima.
+   Las letras ya son blancas en reposo, así que aquí no hace falta
+   tocarlas: siguen blancas sobre el naranja. */
 .btn-volver:hover,
 .btn-volver:focus-visible {
-  background-color: #b2551b;
+  background-color: var(--naranja);
 }
 
+/* Tercera y última pareja :hover / :focus-visible del sitio, mismo
+   motivo: el naranja se comparte con el ratón, el contorno blanco es solo
+   del teclado. No fusionar con la regla de arriba. */
 .btn-volver:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--blanco);
   outline-offset: 3px;
 }
 
 /* 'Press Start 2P' es una fuente de ancho fijo y muy ancha: cada letra
-   ocupa casi un cuadrado entero. "ERROR 404" son 9 caracteres, así que a
+   ocupa casi un cuadrado entero. "404 ERROR" son 9 caracteres, así que a
    2,5rem mide unos 360px, y en una pantalla de 320px no cabría. Por eso
    baja de tamaño en móvil; no es estética, es que si no, se sale. */
 @media (max-width: 768px) {

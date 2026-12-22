@@ -2,13 +2,130 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+
+  <!-- CONTENT SECURITY POLICY (CSP): la lista de lo que esta página tiene
+       permiso para cargar. El navegador la lee y bloquea todo lo demás,
+       aunque alguien consiga colar código en el HTML. Es la diferencia
+       entre que una inyección se ejecute y que el navegador la ignore.
+
+       VA AQUÍ, PEGADA AL charset, Y NO MÁS ABAJO: solo protege lo que se
+       carga DESPUÉS de ella. Si se mueve por debajo del <link> de la hoja
+       de estilos o del <script>, esos dos quedan fuera de su alcance y la
+       política deja de servir para lo que importa.
+
+       Qué permite cada parte, todas limitadas a 'self' (este mismo
+       dominio, nada de fuera):
+         default-src  la regla de fondo para lo que no se nombre aparte
+         script-src   JavaScript: solo main.js, nunca código suelto en el HTML
+         style-src    CSS: solo style.css, nunca un style="" en una etiqueta
+         img-src      imágenes, más "data:" (ver abajo)
+         font-src     las dos .woff2 de assets
+         media-src    los vídeos .mp4 de la cabecera
+         connect-src  peticiones de red desde JS; hoy no hay ninguna
+         object-src   'none': se prohíben <object>, <embed> y los plugins
+         base-uri     impide que inyecten un <base> y reescriban TODAS las
+                      rutas relativas del sitio hacia otro servidor
+         form-action  'none': ningún formulario puede enviar datos a ningún
+                      sitio. Hoy no hay formularios y por eso no estorba
+         upgrade-insecure-requests  si queda algún http:// suelto, lo pide
+                      por https:// en vez de cargarlo sin cifrar
+
+       POR QUÉ img-src LLEVA "data:" Y LAS DEMÁS NO: en style.css hay una
+       flecha dibujada como SVG escrito dentro del propio CSS, en forma de
+       url("data:image/svg+xml,..."), que es la puntita del acordeón. Para
+       el navegador eso es una imagen de origen "data:", no un archivo de
+       assets, así que sin este permiso la flecha desaparecería. Está en
+       style.css, buscar "data:image/svg+xml". En el resto de directivas no
+       se pone a propósito: "data:" es la vía clásica para colar scripts.
+
+       LOS ENLACES DE FUERA NO LES AFECTA: LinkedIn, Behance, GitHub,
+       Instagram, Chess y YouTube son <a href> y eso es navegar, no cargar.
+       La CSP controla lo que la página trae dentro de sí misma.
+
+       DOS TRAMPAS PARA MÁS ADELANTE:
+       1. El día que se añada algo de fuera (Google Fonts, Analytics, un
+          vídeo de YouTube incrustado, un icono de un CDN) NO va a cargar,
+          y la consola dirá "Refused to load". No es un fallo de la web: es
+          esta línea haciendo su trabajo. Hay que añadir ese dominio aquí
+          a propósito, no quitar la política.
+       2. Si algún día hay formulario de contacto de verdad (Formspree,
+          EmailJS), form-action 'none' le impedirá enviar nada. Habrá que
+          cambiar ese 'none' por el dominio del servicio.
+
+       LO QUE ESTA ETIQUETA NO PUEDE HACER: frame-ancestors, que es la
+       directiva que impide que otra web meta este sitio dentro de un
+       <iframe> suyo, el navegador la IGNORA cuando viene en un <meta>.
+       Solo funciona como cabecera HTTP de verdad. Para taparlo hará falta
+       mandar X-Frame-Options desde Cloudflare más adelante. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sofía Romucho — Frontend Developer & Web Product Specialist</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <!-- Press Start 2P para titulares y botones, VT323 para texto corrido:
-       ambas son pixel, pero VT323 se lee bien en párrafos y la otra no. -->
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <title>Sofía Romucho | Frontend Developer & Web Product Specialist</title>
+  <!-- Esto es el párrafo gris que Google enseña debajo del título en los
+       resultados de búsqueda. Si no está, Google recorta un trozo
+       cualquiera del texto de la página. Lo bueno son 150-160 caracteres:
+       más largo y lo corta a la mitad de una frase. Este tiene 147. -->
+  <meta name="description" content="Frontend developer and web product specialist in Barcelona. I build and optimize eCommerce and digital products, joining business vision with code." />
+
+  <!-- Dirección oficial de la portada, por si la web se ve también desde
+       la dirección por defecto de GitHub. Debe coincidir exacta. -->
+  <link rel="canonical" href="https://sofiaromucho.com/" />
+
+  <!-- ===== Vista previa al compartir (Open Graph) =====
+       Esto es lo que se ve cuando alguien pega el enlace en LinkedIn,
+       WhatsApp o Slack: título, frase e imagen. Sin estas etiquetas cada
+       plataforma improvisa, y lo que improvisa suele ser el primer trozo
+       de texto que encuentre y una imagen al azar de la página.
+
+       Las URL van ABSOLUTAS, con https:// y dominio. Una ruta relativa
+       como ./assets/... no sirve: quien lee esto no es el navegador de
+       un visitante sino un servidor ajeno, que no sabe desde qué página
+       la está resolviendo.
+
+       De las cuatro obligatorias (og:title, og:type, og:image, og:url)
+       están las cuatro. El resto son recomendadas, no de adorno:
+       og:description es la frase gris bajo el título, y sin og:image:alt
+       la imagen no la lee nadie con lector de pantalla. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Sofía Romucho" />
+  <meta property="og:title" content="Sofía Romucho | Frontend Developer &amp; Web Product Specialist" />
+  <meta property="og:description" content="Frontend developer and web product specialist in Barcelona. I build and optimize eCommerce and digital products, joining business vision with code." />
+  <meta property="og:url" content="https://sofiaromucho.com/" />
+  <!-- El archivo mide 1200x630 de verdad, así que los width y height de
+       aquí abajo dicen la verdad. SI SE CAMBIA LA IMAGEN, hay que volver a
+       escribirlos: una medida declarada que no coincide con el archivo hace
+       que la plataforma reserve un hueco del tamaño equivocado.
+
+       Por qué esas medidas, según la documentación de Facebook: 1200x630
+       para que se vea nítida en pantallas de alta resolución, proporción
+       1.91:1 para que no la recorten y por debajo de 8 MB.
+       Va en .jpg y en sRGB. Lo del formato es una apuesta conservadora, no
+       un requisito: ni ogp.me ni Facebook dicen qué formatos aceptan. Lo de
+       sRGB sí importa: una imagen en CMYK, que es lo que sale de Photoshop
+       cuando el documento se crea para imprenta, muchas plataformas la
+       rechazan o la enseñan con los colores cambiados.
+
+       El dibujo va centrado a propósito. Algunas plataformas recortan a
+       cuadrado para las vistas previas pequeñas, y ese recorte se queda con
+       la franja central: así sobreviven tanto el icono como la dirección. -->
+  <meta property="og:image" content="https://sofiaromucho.com/assets/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <!-- El alt describe LO QUE SE VE, no quién es la autora. Es un icono con
+       una dirección debajo, no un retrato: quien lo escuche con un lector
+       de pantalla tiene que recibir eso. -->
+  <meta property="og:image:alt" content="Sofía Romucho logo: an illustration of a developer at a laptop in orange on black, with the address www.sofiaromucho.com" />
+  <!-- El sitio está en inglés; el guion bajo y las mayúsculas son el
+       formato que pide la especificación: idioma_PAÍS. -->
+  <meta property="og:locale" content="en_US" />
+  <!-- X/Twitter no lee Open Graph para decidir el tamaño de la tarjeta:
+       necesita esta línea suya para enseñar la imagen grande en vez de
+       una miniatura cuadrada. El resto de datos sí los toma de og:. -->
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- El icono de la pestaña del navegador. Ya no hay ningún %20 en las
+       rutas: los nombres de archivo usan guiones bajos en vez de espacios,
+       así que se escriben tal cual. -->
+  <link rel="icon" type="image/webp" href="./assets/icono_sr.webp" />
   <link rel="stylesheet" href="style.css" />
   <script src="main.js" defer></script>
 </head>
@@ -16,40 +133,138 @@
 
 <!-- Único h1 de la página. Oculto a la vista pero presente en el DOM,
      así que buscadores y lectores de pantalla sí lo leen.
-     El nombre visible de la cabecera es el <p class="nombre-sofia">. -->
-<h1 class="sr-only">Sofía Romucho — Frontend Developer and Web Product Specialist in Barcelona, specializing in eCommerce and digital content strategy</h1>
+
+     Parece que sobra porque no se ve en pantalla, y es justo lo
+     contrario: ESTE es el sitio donde el nombre completo, el puesto y la
+     ciudad entran en el SEO. Los buscadores leen el texto del HTML, no el
+     CSS, así que por mucho que cambie el diseño de la cabecera esta línea
+     tiene que seguir aquí. Si se borra, el sitio se queda sin h1.
+
+     El nombre también está en el <title> y en el <h3 class="ficha-titulo">
+     de la ficha de "About me", que sí se ve. -->
+<h1 class="sr-only">Sofía Romucho | Frontend Developer and Web Product Specialist in Barcelona, specializing in eCommerce and digital content strategy</h1>
 
 <header>
   <div class="cabecera-izquierda">
-    <img src="./assets/icono sr.png" alt="Sofía Romucho logo" class="logo" />
-    <!-- Marca de cabecera, no un encabezado de contenido: por eso es <p> -->
-  
+    <!-- El ají es un <button> de verdad y no una imagen con un click
+         pegado desde JavaScript. Así se puede alcanzar con el tabulador
+         y se activa con Enter o con la barra espaciadora, como cualquier
+         botón, sin escribir nada extra.
+         El alt de la imagen va vacío a propósito: el nombre accesible lo
+         da el aria-label del botón, y si la imagen también tuviera texto
+         un lector de pantalla lo leería dos veces.
+
+         width y height son el tamaño real del archivo (741x612) y aquí
+         hacen falta de verdad, no son adorno: en móvil el CSS pone
+         "height: 32px; width: auto" (la media query de .logo), o sea que el ancho
+         lo tiene que calcular el navegador a partir de la proporción del
+         archivo. Sin estos dos números no conoce esa proporción hasta
+         haber descargado la imagen, así que reserva 0 de ancho y, al
+         cargar, el ají empuja de golpe lo que tiene al lado. Con ellos
+         sabe desde el primer momento que son 741/612 y deja el hueco
+         exacto. -->
+    <button type="button" class="boton-inicio" aria-label="Back to top">
+      <img src="./assets/icono_sr.webp" alt="" class="logo" width="741" height="612" />
+    </button>
   </div>
 
-    <div class="menu-toggle">
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
+    <!-- Un solo botón para abrir y para cerrar. Al abrirse el menú, las
+         tres barras se ocultan y aparece en su sitio cerrar.webp, sin
+         moverse ni un píxel: es el mismo elemento, solo cambia lo que
+         enseña. Por eso no hay una "X" aparte en otra esquina.
 
+         Es un <button> por el mismo motivo que el ají, y aquí pesa más:
+         hasta hace poco era un <div>, y un <div> no entra en el recorrido
+         del tabulador, así que quien no usa ratón no podía abrir el menú.
+
+         type="button" es obligatorio aunque aquí no haya formulario: el
+         valor por defecto de un <button> es "submit", y el día que este
+         botón quedara dentro de un <form> recargaría la página al pulsarlo.
+
+         aria-label porque el botón no tiene texto, solo tres rayas
+         dibujadas con CSS: sin él, un lector de pantalla diría "botón" y
+         nada más.
+
+         aria-expanded dice si el menú está abierto o cerrado. Arranca en
+         "false" y lo cambia main.js al abrir y al cerrar. Si se queda fijo
+         miente, que es peor que no ponerlo. -->
+    <button type="button" class="menu-toggle" aria-label="Open menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+      <img class="icono-cerrar" src="./assets/cerrar.webp" alt="Close menu" width="120" height="120" loading="lazy" />
+    </button>
+
+  <!-- Menú de pantalla completa, solo móvil. Funciona como la rueda de
+       seleccionar la hora del teléfono: se desliza con el dedo y la
+       opción que queda en el centro es la que se elige.
+
+       Los tres enlaces son <a> de toda la vida, no <button>, y eso es
+       a propósito: un <a href="#seccion"> ya salta a la sección él
+       solo, sin JavaScript, y se puede abrir en otra pestaña o copiar
+       el enlace. La imagen va DENTRO de cada <a>, sustituyendo al texto.
+
+       Para cerrar no hay botón aquí dentro: se cierra con el mismo
+       botón que abrió, arriba a la derecha, que al abrirse el menú
+       pasa a enseñar cerrar.webp. -->
   <nav class="cabecera-menu">
     <ul class="nav-links">
-    <button class="close-menu">x</button>  
-      <li><a href="#sobre-mi">About me</a></li>
-      <li><a href="#proyectos">Projects</a></li>
-      <li><a href="#contacto">Contact</a></li>
+      <!-- 900x240 es el tamaño del archivo, no el que se ve: mismo motivo
+           que en el ají de la cabecera. El tamaño real lo pone el CSS. -->
+      <li>
+        <a href="#sobre-mi">
+          <img src="./assets/aboutme.webp" alt="About me" width="900" height="240" loading="lazy" />
+        </a>
+      </li>
+      <li>
+        <a href="#proyectos">
+          <img src="./assets/projects.webp" alt="Projects" width="900" height="240" loading="lazy" />
+        </a>
+      </li>
+      <!-- Este no salta a una sección: abre el programa de correo del
+           usuario con la dirección ya puesta. -->
+      <li>
+        <a href="mailto:contacto@sofiaromucho.com">
+          <img src="./assets/contact.webp" alt="Contact" width="900" height="240" loading="lazy" />
+        </a>
+      </li>
     </ul>
+
+    <!-- Las tres redes, al pie del menú. Reutilizan la clase
+         .icono-contacto de la cabecera, así que heredan el gris y la
+         transición sin repetir nada; lo único propio es el tamaño y
+         que aquí el color vuelve al PULSAR, no al pasar el ratón.
+
+         Van dentro de <nav class="cabecera-menu">, que en escritorio
+         está en display:none. Por eso no pueden asomar allí. -->
+    <div class="menu-redes">
+      <a href="https://www.linkedin.com/in/sofia-romucho/" target="_blank" aria-label="LinkedIn" class="icono-contacto">
+        <img src="./assets/logo-linkedin.webp" alt="LinkedIn" width="512" height="512" loading="lazy" />
+      </a>
+      <a href="https://www.behance.net/gallery/140394457/Comunicacion-y-Creatividad" target="_blank" aria-label="Behance" class="icono-contacto">
+        <img src="./assets/logo-behance.webp" alt="Behance" width="512" height="512" loading="lazy" />
+      </a>
+      <a href="https://github.com/Sofia183" target="_blank" aria-label="GitHub" class="icono-contacto">
+        <img src="./assets/logo-github.webp" alt="GitHub" width="512" height="512" loading="lazy" />
+      </a>
+    </div>
   </nav>
 
+<!-- Estos tres iconos y el ají de la cabecera son las ÚNICAS imágenes del
+     sitio que se ven nada más abrir la página, sin bajar. Por eso son las
+     únicas sin loading="lazy": pedirle al navegador que retrase algo que
+     ya está en pantalla lo deja en blanco un instante y encima retrasa la
+     medición de la carga. Si algún día se mueve algo a la parte de arriba,
+     hay que quitarle el lazy; y si estos bajan, hay que ponérselo. -->
 <div class="cabecera-derecha">
-  <a href="https://wa.me/34695899486" target="_blank" aria-label="WhatsApp" class="icono-contacto">
-    <img src="./assets/icon0-whatsapp.webp" alt="WhatsApp" width="24" height="24" />
+  <a href="https://www.linkedin.com/in/sofia-romucho/" target="_blank" aria-label="LinkedIn" class="icono-contacto">
+    <img src="./assets/logo-linkedin.webp" alt="LinkedIn" width="512" height="512" />
   </a>
   <a href="https://www.behance.net/gallery/140394457/Comunicacion-y-Creatividad" target="_blank" aria-label="Behance" class="icono-contacto">
-    <img src="./assets/icono-behance.webp" alt="Behance" width="24" height="24" />
+    <img src="./assets/logo-behance.webp" alt="Behance" width="512" height="512" />
   </a>
   <a href="https://github.com/Sofia183" target="_blank" aria-label="GitHub" class="icono-contacto">
-    <img src="./assets/icone-github.webp" alt="GitHub" width="28" height="28" />
+    <img src="./assets/logo-github.webp" alt="GitHub" width="512" height="512" />
   </a>
 </div>
 
@@ -58,13 +273,17 @@
   <!-- Contenedor 1: Presentación -->
 <section id="presentacion">
 <video class="video-presentacion" autoplay muted loop playsinline preload="auto"
-       data-video-escritorio="./assets/hero%20welcome%20animation%20sr.mp4"
+       data-video-escritorio="./assets/hero_welcome_animation_sr.mp4"
        data-video-movil="./assets/hero-mobile.mp4"></video>
 
 </section>
 
   <!-- Contenedor 2: Sobre mí -->
-  <section id="sobre-mi" class="contenedor">
+  <!-- .enfocable: esta sección se desenfoca cuando el scroll se va de
+       ella. La llevan las cuatro secciones de contenido, pero NO el vídeo
+       de cabecera (#presentacion) ni el <footer>, que se ven siempre
+       nítidos. El interruptor está al final de main.js. -->
+  <section id="sobre-mi" class="contenedor enfocable">
     <div class="sobre-mi-wrapper">
 
       <div class="sobre-mi-texto">
@@ -76,25 +295,29 @@
          correctamente.
 
          El texto de cada tarjeta va en data-info, y la imagen de
-         referencia en data-imagen. Si un término no lleva data-imagen,
-         su tarjeta sale solo con texto; y si el archivo no existe
-         todavía, también sale solo con texto (no aparece el icono de
-         imagen rota).
+         referencia en data-imagen. No todos los términos la llevan, y eso
+         es a propósito: los que no la llevan son los que no deben
+         llevarla, y su tarjeta sale solo con texto. No es un atributo
+         pendiente de rellenar.
+
+         Aun así, main.js mantiene una red de seguridad: si algún día un
+         archivo de imagen se renombra o se pierde, la imagen se retira y
+         la tarjeta sale solo con texto, en vez del icono de imagen rota.
 
          "dark mode only" es el único distinto: además lleva data-enlace y
          data-enlace-texto. Eso convierte en enlace de verdad el trozo de
          texto indicado (aquí "click here") DENTRO de la tarjeta. Para
          añadir otro término con enlace, basta con copiar esos dos
          atributos. -->
-    <p>Started in <button type="button" class="termino-wiki" data-imagen="./assets/wiki-communications.webp" data-info="Integrated Communications and Media Production was the starting point, learning how messages, audiences, narratives and expressions are built, before taking it all digital.">communications</button>, moved through <button type="button" class="termino-wiki" data-imagen="./assets/wiki-marketing.webp" data-info="The art of selling through form, where psychology, communication and expression converge. Understanding it digitally meant seeing it as one system: the message, the channel and the person receiving it, all connected.">marketing</button>, <button type="button" class="termino-wiki" data-imagen="./assets/wiki-culture.webp" data-info="Working with the Alliance Française was the first time work felt like more than work. Surrounded by meaning, questions and different kinds of answers, creating with purpose, and helping others create too.">culture</button>, and even online betting until the real goal became clear, to build. These days combining <button type="button" class="termino-wiki" data-imagen="./assets/wiki-business-vision.webp" data-info="The system behind everything. Every tool learned, every platform managed and every decision made started making more sense once I understood the business logic underneath. It's not a skill you study, it's what connects all the others.">business vision</button> with <button type="button" class="termino-wiki" data-imagen="./assets/wiki-code.webp" data-info="The moment I realised I could build what I was imagining. Still early, still learning but once that door opens, there’s no going back.">code</button> optimizing <button type="button" class="termino-wiki" data-imagen="./assets/wiki-ecommerce.webp" data-info="Through WooCommerce, Shopify and PrestaShop, came a strategic window into how digital markets actually work, product logic, conversion flow, catalogue structure. Strategy built from the inside out.">eCommerce</button>, and when something doesn't exist yet, <button type="button" class="termino-wiki" data-imagen="./assets/wiki-i-build-it-myself.webp" data-info="Full stack trained, communications-rooted. Once you know how things are built, the gap between idea and execution gets a lot shorter, and handing it off stops being the only option.">I build it myself</button> (with the help of a lot of coffee and the occasional 404 error).
-<br> <br>Lima to Barcelona in search of a bigger life, and the questions haven’t stopped since, some answered with <button type="button" class="termino-wiki" data-imagen="./assets/wiki-philosophy.webp" data-info="I grew up reading Aesop, Voltaire, Dumas, Frankl, without really knowing why. Nova Acropolis just confirmed it, old ideas still explain everything.">philosophy</button>, others with <button type="button" class="termino-wiki" data-imagen="./assets/wiki-html.webp" data-info="Before AI tools like ChatGPT, Lovable or Claude Code, building a website meant writing HTML by hand. I made one about Avril Lavigne around 2008, music included. The USB is gone, so you’ll have to take my word for it.">HTML</button>. If you're looking for someone who understands both the business side and the code editor (<button type="button" class="termino-wiki" data-info="If you want your screen background to switch from dark to light, click here." data-enlace="./light-mode.html" data-enlace-texto="click here">dark mode only</button>, please, my eyes have earned a break from the white sea of the internet), here I am.</p>
+    <p>Started in <button type="button" class="termino-wiki" data-imagen="./assets/wiki-communications.webp" data-info="Integrated Communications and Media Production was the starting point, learning how messages, audiences, narratives and expressions are built, before taking it all digital.">communications</button>, moved through <button type="button" class="termino-wiki" data-info="The art of selling through form, where psychology, communication and expression converge. Understanding it digitally meant seeing it as one system: the message, the channel and the person receiving it, all connected.">marketing</button>, <button type="button" class="termino-wiki" data-imagen="./assets/wiki-culture.webp" data-info="Working with the Alliance Française was the first time work felt like more than work. Surrounded by meaning, questions and different kinds of answers, creating with purpose, and helping others create too.">culture</button>, and even online betting until the real goal became clear, to build. These days combining <button type="button" class="termino-wiki" data-imagen="./assets/wiki-business-vision.webp" data-info="Every tool learned, every platform managed and every decision made started making more sense once I understood the business logic underneath. It's not a skill you study, it's what connects all the others.">business vision</button> with <button type="button" class="termino-wiki" data-imagen="./assets/wiki-code.webp" data-info="The moment I realised I could build what I was imagining. Still early, still learning but once that door opens, there's no going back.">code</button> optimizing <button type="button" class="termino-wiki" data-info="Through WooCommerce, Shopify and PrestaShop, came a strategic window into how digital markets actually work, product logic, conversion flow, catalogue structure. Strategy built from the inside out.">eCommerce</button>, and when something doesn't exist yet, <button type="button" class="termino-wiki" data-imagen="./assets/wiki-i_build_it_myself.webp" data-info="Full stack trained, communications-rooted. Close enough to the code to know what’s actually hard, and to explain it without making it sound harder than it is.">I build it myself</button> (with the help of a lot of coffee and the occasional 404 error).
+<br> <br>I like knowing how things work, so the questions haven't stopped, some answered with <button type="button" class="termino-wiki" data-imagen="./assets/wiki-philosophy.webp" data-info="I grew up reading Aesop, Voltaire, Dumas, Frankl, without really knowing why. Nova Acropolis just confirmed it, old ideas still explain everything.">philosophy</button>, others with <button type="button" class="termino-wiki" data-info="Before ChatGPT, Lovable or Claude Code, building a website meant writing HTML by hand. I made one about Avril Lavigne around 2008, music included. The USB is gone, so you’ll have to take my word for it.">HTML</button>. If you want someone who gets both the business side and the code editor (<button type="button" class="termino-wiki" data-info="If you want your screen background to switch from dark to light, click here." data-enlace="./hehe.html" data-enlace-texto="click here">dark mode only</button>, please, my eyes have earned a break from the white sea of the internet), here I am.</p>
 
         <div class="mas-preguntas">
           <h3 class="mas-preguntas-titulo">People also ask</h3>
 
           <details class="pregunta">
             <summary>Why has she worked across so many different industries?</summary>
-            <p>Yes, it might look like I don't sit still. But digital skills don't need a fixed industry to make sense, they travel. Banking, culture, media, distribution, different products, same core: understand what a digital platform needs and make it work. The industries changed; my skill set only got sharper.</p>
+            <p>Yes, it might look like I don't sit still. But digital skills don't need a fixed industry to make sense, they travel. Banking, culture, media, distribution, different products, same core: understand what a digital platform needs and make it work. The industries changed, my skill set only got sharper.</p>
           </details>
 
           <details class="pregunta">
@@ -118,19 +341,38 @@
         <h3 class="ficha-titulo">Sofía Romucho</h3>
 
         <div class="ficha-foto">
-          <img src="./assets/sobre-mi.jpg" alt="Sofía Romucho" />
+          <!-- width y height son el tamaño REAL del archivo (1448x1086), no
+               el que se ve: el CSS lo manda con width:100%. Están aquí
+               porque .ficha-foto img deja el alto en auto y nada fija la
+               altura del hueco, así que sin estos dos números el navegador
+               no sabe cuánto espacio reservar y la página da un salto
+               cuando la foto acaba de cargar. De esa proporción (4:3)
+               deduce el alto antes de tener el archivo.
+
+               El alt es largo aquí a propósito, al contrario que los 46 alt=""
+               del resto del sitio: esta es la única foto de Sofía, así que es
+               el único alt que puede aportar algo a la búsqueda (sobre todo en
+               Google Imágenes y en búsquedas por su nombre). Son 105
+               caracteres, por debajo del límite de 125 que respetan los
+               lectores de pantalla. Si algún día se reescribe, no copiar la
+               meta description del <head> palabra por palabra: Google
+               detecta el calco y entonces el alt deja de sumar. -->
+          <img src="./assets/sofia_aboutme.webp" alt="Sofía Romucho, web product owner who builds, breaks and fixes digital platforms. Remotely, from wherever." width="1448" height="1086" loading="lazy" />
         </div>
 
-        <h4 class="ficha-seccion">Personal information</h4>
+        <!-- Un solo apartado, no dos. Antes había "Personal information"
+             y "Professional information" por separado; ahora todas las
+             filas cuelgan de este único encabezado y de una sola <dl>.
+             También se quitaron las filas "Nationality" y "Based in": la
+             ficha empieza directamente por "Languages".
+
+             Quitar "Based in" NO borra la ciudad del sitio: "Barcelona"
+             sigue estando en la meta description del <head>, en el <h1>
+             oculto y en el párrafo de About me, que son los tres sitios
+             de los que el buscador saca la ubicación. Esta fila era la
+             cuarta repetición. -->
+        <h4 class="ficha-seccion">Professional information</h4>
         <dl class="ficha-datos">
-          <div class="ficha-fila">
-            <dt>Nationality</dt>
-            <dd>Peruvian-Spanish</dd>
-          </div>
-          <div class="ficha-fila">
-            <dt>Based in</dt>
-            <dd>Barcelona, Spain</dd>
-          </div>
           <div class="ficha-fila">
             <dt>Languages</dt>
             <dd>Spanish, English</dd>
@@ -139,17 +381,13 @@
             <dt>Time zone</dt>
             <dd>CET (UTC+1)</dd>
           </div>
-        </dl>
-
-        <h4 class="ficha-seccion">Professional information</h4>
-        <dl class="ficha-datos">
           <div class="ficha-fila">
             <dt>Occupation</dt>
             <dd>Web Product Specialist</dd>
           </div>
           <div class="ficha-fila">
             <dt>Focus</dt>
-            <dd>eCommerce platforms & digital content strategy</dd>
+            <dd>eCommerce platforms & full-stack development</dd>
           </div>
           <div class="ficha-fila">
             <dt>Years of experience</dt>
@@ -165,9 +403,39 @@
           </div>
           <div class="ficha-fila">
             <dt>Links</dt>
+            <!-- "Descargar CV (ES)" va en español a propósito: NO es una
+                 traducción que se olvidó. Es el único texto en español de
+                 toda la web y ahí está el juego: la etiqueta anuncia el
+                 idioma del documento que descargas. Quien lee español lo
+                 reconoce al verlo; quien no, tiene el de al lado en
+                 inglés. No traducir.
+
+                 De ahí los dos atributos que no lleva el otro enlace.
+                 lang="es" describe el TEXTO del enlace: el documento
+                 declara lang="en" en la línea 2, así que sin él un lector
+                 de pantalla leería "Descargar CV" con fonética inglesa.
+                 hreflang="es" describe el PDF al que apunta. El enlace en
+                 inglés no necesita ninguno: hereda el idioma del
+                 documento.
+
+                 El atributo "download" es lo que hace que el PDF se guarde
+                 en el ordenador en vez de abrirse dentro del navegador.
+                 Va sin valor a propósito: así el archivo se guarda con su
+                 propio nombre (cv-sofia-romucho-es.pdf), que ya es un
+                 nombre presentable para quien lo recibe. Si se le pusiera
+                 un valor, ese sería el nombre con el que se guardaría.
+                 Solo funciona porque los PDF están en este mismo sitio;
+                 con un archivo de otro dominio el navegador lo ignora.
+
+                 Ya no llevan target="_blank": con download no se abre
+                 ninguna página, así que una pestaña nueva solo sería un
+                 parpadeo en blanco.
+
+                 type avisa al navegador de qué le va a llegar antes de
+                 pedirlo. No es obligatorio, pero no cuesta nada. -->
             <dd>
-              <a href="https://github.com/Sofia183" target="_blank">Descargar CV (ES)</a> ·
-              <a href="https://www.linkedin.com/in/sofia-romucho/" target="_blank">Download Resume (EN)</a> ·
+              <a href="./assets/cv-sofia-romucho-es.pdf" hreflang="es" type="application/pdf" lang="es" download>Descargar CV (ES)</a>
+              <a href="./assets/cv-sofia-romucho-en.pdf" type="application/pdf" download>Download Resume (EN)</a>
             </dd>
           </div>
         </dl>
@@ -177,73 +445,211 @@
   </section>
 
   <!-- Contenedor de Logos -->
-  <section id="logos-deslizantes" class="contenedor-logos">
+  <section class="contenedor-logos enfocable">
       <h2 class="titulo-skills">My Skills</h2>
+
+      <!-- Esta lista es la ÚNICA forma que tiene alguien de saber qué
+           herramientas son. Los 44 logos de abajo llevan alt="" y van
+           dentro de dos <div> con aria-hidden="true", así que para un
+           lector de pantalla y para Google la sección entera dice
+           "My Skills" y nada más: ni un solo nombre. La cinta es una
+           lista en lo visual, y aquí lo es también en el código.
+
+           NO se le ponen alt de verdad a los logos para esto, por dos
+           razones. Un lector de pantalla anunciaría 44 imágenes seguidas
+           (o 22 si solo se tocara una copia) sin agruparlas ni poder
+           saltárselas; así anuncia "lista, 22 elementos" y se salta con
+           una tecla. Y habría que escribir los 22 nombres DOS veces en
+           este archivo, en los alt y aquí, con el riesgo de que se
+           descoordinen, el mismo problema del correo en "mailto:".
+
+           Google permite esto de forma explícita. Su política de spam
+           ("Hidden text and link abuse") define la infracción como poner
+           contenido "solely to manipulate search engines", y entre lo que
+           NO infringe lista "text that's only accessible to screen readers
+           and is intended to improve the experience for those using screen
+           readers". La clase .sr-only usa clip-path, no text-indent de
+           -9999px, que esa sí está entre las señaladas.
+
+           AL TOCAR LA CINTA HAY QUE TOCAR ESTA LISTA. Si se añade o se
+           quita un logo de abajo y esto se queda igual, la web dice que
+           dominas una herramienta que ya no está, o calla una que sí.
+           Son 22 nombres en el mismo orden que los archivos. -->
+      <ul class="sr-only">
+        <li>WordPress</li>
+        <li>PrestaShop</li>
+        <li>Shopify</li>
+        <li>Semrush</li>
+        <li>Google Ads</li>
+        <li>HubSpot</li>
+        <li>Figma</li>
+        <li>Adobe Creative Cloud</li>
+        <li>Meta Business Suite</li>
+        <li>Visual Studio Code</li>
+        <li>Vercel</li>
+        <li>Power BI</li>
+        <li>Python</li>
+        <li>JavaScript</li>
+        <li>CSS3</li>
+        <li>HTML5</li>
+        <li>Miro</li>
+        <li>Netlify</li>
+        <li>Git &amp; GitHub</li>
+        <li>Linux</li>
+        <li>Slack</li>
+        <li>Trello</li>
+      </ul>
   <div class="slider">
+    <!-- La cinta lleva la MISMA lista de logos dos veces seguidas.
+         No es un descuido ni un copia-pega de más: la animación de
+         style.css (@keyframes scroll) va de translateX(0) a
+         translateX(-50%), es decir, desliza exactamente la mitad del
+         carril y vuelve a empezar. Esa mitad es justo la primera copia,
+         así que cuando el bucle salta al principio la segunda copia
+         está ocupando el mismo sitio y el salto no se ve.
+
+         Con una sola copia la cinta solo recorría la mitad de la lista
+         y los últimos seis logos (miro, netlify, git-and-github, linux,
+         slack y trello) no llegaban a entrar en pantalla nunca.
+
+         Si algún día se añade o se quita un logo, hay que hacerlo en
+         LAS DOS copias; si no, el salto deja de ser invisible.
+
+         Los width/height de cada logo son el tamaño real del archivo:
+         300x300 todos menos python.webp, que es 600x600. Ojo con una
+         cosa que despista: los archivos son CUADRADOS, pero varios
+         logos están dibujados apaisados dentro de un lienzo cuadrado
+         con transparencia alrededor. Por eso el CSS les da anchos
+         distintos a mano (las reglas .logo-slide[src*="..."] de
+         style.css). Esos anchos del CSS mandan siempre; estos dos
+         números solo le dicen al navegador la proporción para que
+         reserve el hueco antes de descargar. Si algún día se recortan
+         los archivos para quitarles la transparencia, hay que
+         actualizar aquí el nuevo tamaño Y revisar esos anchos del CSS,
+         porque dejarían de hacer falta.
+
+         ESTOS 44 LOGOS NO LLEVAN loading="lazy", Y ES A PROPÓSITO: se
+         probó, se midió y se quitó. El motivo: lazy parte de la
+         idea de que lo que está fuera de la pantalla no hace falta todavía,
+         y aquí esa idea no se cumple. La cinta no espera a nadie: se mueve
+         sola 25 segundos sin parar (la animación "scroll" del CSS), así que
+         un logo que está a 3.000 px a la derecha va a entrar en pantalla
+         en unos segundos, lo mire alguien o no. Medido con la red frenada
+         a "Slow 4G": un logo llegó a verse en blanco durante la primera
+         vuelta. Los 22 archivos distintos pesan 160 KB en total (la segunda
+         copia no descarga nada, repite las mismas URL), así que se ahorraba
+         poco y se arriesgaba un hueco vacío justo en el muro de logos. -->
     <div class="slide-track">
+      <!-- Copia 1 de 2 -->
       <div class="logo-set" aria-hidden="true">
-        <img src="./assets/wordpress.webp" alt="" class="logo-slide" />
-        <img src="./assets/prestashop.webp" alt="" class="logo-slide" />
-        <img src="./assets/shopify.webp" alt="" class="logo-slide" />
-        <img src="./assets/semrush.webp" alt="" class="logo-slide" />
-        <img src="./assets/google-ads.webp" alt="" class="logo-slide" />
-        <img src="./assets/hubspot.webp" alt="" class="logo-slide" />
-        <img src="./assets/figma.webp" alt="" class="logo-slide" />
-        <img src="./assets/adobe-creative-cloud.webp" alt="" class="logo-slide" />
-        <img src="./assets/meta-business.webp" alt="" class="logo-slide" />
-        <img src="./assets/vscode.webp" alt="" class="logo-slide" />
-        <img src="./assets/vercel.webp" alt="" class="logo-slide" />
-        <img src="./assets/power-bi.webp" alt="" class="logo-slide" />
-        <img src="./assets/python.webp" alt="" class="logo-slide" />
-        <img src="./assets/javascript.webp" alt="" class="logo-slide" />
-        <img src="./assets/css3.webp" alt="" class="logo-slide" />
-        <img src="./assets/html5.webp" alt="" class="logo-slide" />
-        <img src="./assets/miro.webp" alt="" class="logo-slide" />
-        <img src="./assets/netlify.webp" alt="" class="logo-slide" />
-        <img src="./assets/git-and-github.webp" alt="" class="logo-slide" />
-        <img src="./assets/linux.webp" alt="" class="logo-slide" />
-        <img src="./assets/slack.webp" alt="" class="logo-slide" />
-        <img src="./assets/trello.webp" alt="" class="logo-slide" />
-        
+        <img src="./assets/wordpress.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/prestashop.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/shopify.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/semrush.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/google-ads.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/hubspot.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/figma.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/adobe-creative-cloud.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/meta-business.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/vscode.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/vercel.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/power-bi.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/python.webp" alt="" class="logo-slide" width="600" height="600" />
+        <img src="./assets/javascript.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/css3.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/html5.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/miro.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/netlify.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/git-and-github.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/linux.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/slack.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/trello.webp" alt="" class="logo-slide" width="300" height="300" />
+      </div>
+
+      <!-- Copia 2 de 2 -->
+      <div class="logo-set" aria-hidden="true">
+        <img src="./assets/wordpress.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/prestashop.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/shopify.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/semrush.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/google-ads.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/hubspot.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/figma.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/adobe-creative-cloud.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/meta-business.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/vscode.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/vercel.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/power-bi.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/python.webp" alt="" class="logo-slide" width="600" height="600" />
+        <img src="./assets/javascript.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/css3.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/html5.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/miro.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/netlify.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/git-and-github.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/linux.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/slack.webp" alt="" class="logo-slide" width="300" height="300" />
+        <img src="./assets/trello.webp" alt="" class="logo-slide" width="300" height="300" />
       </div>
     </div>
   </div>
 </section>
 
   <!-- Contenedor 3: Proyectos -->
-<section id="proyectos" class="contenedor-proyectos">
+<section id="proyectos" class="contenedor-proyectos enfocable">
   <h2>My Projects</h2>
   <p>Some things I've built so far</p>
 
 <div class="carousel-wrapper">
 
+    <!-- QUEDA UNA COSA A MEDIAS, Y ES A PROPÓSITO: el href="#" de
+         IMMOASSESSORA. REST.PE ya apunta a su vídeo de YouTube y PIXEL
+         PATIO a su carpeta; este espera a que el vídeo esté montado y
+         subido. Mientras siga en "#", el target="_blank" abre una pestaña
+         nueva con esta misma página.
+         CUANDO LLEGUE EL VÍDEO hay que tocar DOS cosas, no una: el href
+         y el alt de su imagen, que ahora dice "coming soon" para no
+         prometer un vídeo que no existe. El de REST.PE enseña cómo tiene
+         que quedar.
+
+         LAS TRES MINIATURAS YA SON LAS DEFINITIVAS. Si alguna se cambia:
+         WebP cuadrado de 1000x1000, y hay que reescribir sus width/height.
+         El cuadrado no es una preferencia, lo impone .proyecto-card img
+         (aspect-ratio: 1/1 + object-fit: cover): lo que no sea cuadrado se
+         recorta por el centro.
+
+         Y LOS width/height SON UNA DEPENDENCIA, no un adorno: solo
+         funcionan gracias al "height: auto" de .proyecto-card img. SI SE
+         QUITA ESA LÍNEA, HAY QUE QUITAR TAMBIÉN ESTOS ATRIBUTOS, o la
+         tarjeta se estira en una columna. El motivo lo explica entero esa
+         regla del CSS. -->
+
     <div class="carousel">
       <div class="proyecto-card">
         <div class="proyecto-pantalla">
-          <img src="./assets/app1.jpg" alt="Proyecto 1" />
+          <img src="./assets/miniatura-mirestpe.webp" alt="Guide to Peruvian restaurants" width="1000" height="1000" loading="lazy" />
         </div>
-        <h3>Guide to Restaurants</h3>
-        <p>A travel app that simplifies planning, bookings, and alerts for a hassle-free experience.</p>
-        <a href="https://github.com/Sofia183/Proyecto3-pinterest" target="_blank" class="btn">View project</a>
+        <h3>REST.PE</h3>
+        <p>App to find Peruvian restaurants abroad, built with JavaScript and MongoDB. Pick your city, see the nearest first.</p>
+        <a href="https://youtu.be/HxgJlUC33As" target="_blank" class="btn-enter"><img src="./assets/boton-enter.webp" alt="Watch the REST.PE app demo on YouTube" width="859" height="693" loading="lazy" /></a>
       </div>
 
-      <!-- Duplica esto para los demás proyectos -->
       <div class="proyecto-card">
         <div class="proyecto-pantalla">
-          <img src="./assets/app2.jpg" alt="Proyecto 2" />
+          <img src="./assets/miniatura-immoassessora.webp" alt="IMMOASSESSORA website with property listings, logo and printed flyers" width="1000" height="1000" loading="lazy" />
         </div>
         <h3>IMMOASSESSORA</h3>
-        <p>A website for ice cream offering unique flavors and fast home delivery.</p>
-        <a href="#" class="btn">View project</a>
+        <p>Site for a local Barcelona real estate agency, built with WordPress and Astra, plus logo, print flyers and staff cards.</p>
+        <a href="#" target="_blank" class="btn-enter"><img src="./assets/boton-enter.webp" alt="IMMOASSESSORA demo video, coming soon" width="859" height="693" loading="lazy" /></a>
       </div>
 
       <div class="proyecto-card">
         <div class="proyecto-pantalla">
-          <img src="./assets/app3.jpg" alt="Proyecto 3" />
+          <img src="./assets/miniatura-pixel-patio.webp" alt="Pixel Patio, retro pixel art browser games by Sofía Romucho: tic-tac-toe, rock paper scissors and memory" width="1000" height="1000" loading="lazy" />
         </div>
-        <h3>Retro Games</h3>
-        <p>An app for weather providing accurate forecasts and real-time updates.</p>
-        <a href="#" class="btn">View project</a>
+        <h3>PIXEL PATIO</h3>
+        <p>Three classic games recreated in retro pixel art for a quick break. Built mobile-first in vanilla JavaScript and Vite. </p>
+        <a href="./pixel-patio/" target="_blank" class="btn-enter"><img src="./assets/boton-enter.webp" alt="Play Pixel Patio in your browser" width="859" height="693" loading="lazy" /></a>
       </div>
 
       <!-- Las dos últimas tarjetas son proyectos aún sin publicar:
@@ -262,8 +668,8 @@
           <div class="barra-carga"><span></span></div>
           <p class="nota-carga">NEW PROJECT</p>
         </div>
-      </div>
-    </div>
+      </div>    
+</div>
 
   <!-- Flechas del carrusel -->
   <button class="arrow left" aria-label="Previous project">&#8249;</button>
@@ -271,39 +677,39 @@
   </div>
 </section>
 
-  <!-- Contenedor final: llamada a la acción.
-       Lleva id="contacto" para que el enlace "Contact" del menú vuelva a
-       funcionar (la antigua sección de contacto ya no existe). -->
-  <section id="contacto" class="contenedor-hire">
+  <!-- Contenedor final: llamada a la acción. Sin id a propósito: el
+       contacto se hace por correo (el mailto: del botón y el del menú), no
+       bajando a esta sección, así que no hay nada que apunte aquí. -->
+  <section class="contenedor-hire enfocable">
     <h2 class="sr-only">Contact</h2>
 
-    <!-- Es un <a> y no un <button> porque su función es navegar (abrir el
-         chat), no ejecutar una acción dentro de la página. -->
-    <a class="hire-btn"
-       href="https://wa.me/34695899486"
-       target="_blank"
-       rel="noopener">
-      <img src="./assets/hire me botton.png" alt="Hire me" width="1812" height="868" />
+    <!-- OJO, Y ES UN RIESGO REAL: la dirección está escrita DOS VECES en
+         este archivo, aquí y en el enlace del menú. No es un descuido que
+         se pueda arreglar con una variable, porque el HTML no tiene
+         variables. Así que al cambiar el correo hay que cambiarlo en los
+         dos sitios: si solo se toca uno, la web se queda con dos
+         direcciones distintas y la mitad de los mensajes van a una cuenta
+         que ya no se lee. Para encontrarlos los dos, buscar "mailto:" en
+         este archivo. -->
+    <a class="hire-btn" href="mailto:contacto@sofiaromucho.com">
+      <img src="./assets/hire_me_button.webp" alt="Hire me by email" width="1812" height="868" loading="lazy" />
     </a>
   </section>
 
 </main>
 
   <footer>
-    <!-- Llevan la clase .icono-contacto, la misma que los iconos de la
-         cabecera: así heredan el tamaño y el efecto de color al pasar el
-         ratón sin repetir una sola línea de CSS. -->
     <div class="iconos-sociales">
-      <a href="https://www.instagram.com/sofiaromucho" target="_blank" rel="noopener" aria-label="Instagram" class="icono-contacto">
-        <img src="./assets/logo-instagram.webp" alt="Instagram" width="512" height="512" />
+      <a href="https://www.instagram.com/sofiaromucho" target="_blank" aria-label="Instagram" class="icono-contacto">
+        <img src="./assets/logo-instagram.webp" alt="Instagram" width="512" height="512" loading="lazy" />
       </a>
-      <a href="https://www.linkedin.com/in/sofia-romucho/" target="_blank" rel="noopener" aria-label="LinkedIn" class="icono-contacto">
-        <img src="./assets/logo-linkedin.webp" alt="LinkedIn" width="512" height="512" />
+      <a href="https://link.chess.com/friend/oFeh2F" target="_blank" aria-label="Chess" class="icono-contacto">
+        <img src="./assets/chess.webp" alt="Chess" width="300" height="300" loading="lazy" />
       </a>
     </div>
 
     <p>© 2026 Designed and built by Me</p>
   </footer>
-  
+
 </body>
 </html>
