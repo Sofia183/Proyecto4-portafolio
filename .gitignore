@@ -1,0 +1,145 @@
+# ============================================================
+# QUÉ ES ESTE ARCHIVO
+#
+# Una lista de archivos que git debe ignorar: ni los sigue, ni los
+# guarda, ni los sube a GitHub. Nada de lo que hay aquí es código
+# mío; es basura que generan el sistema o los programas por su
+# cuenta, o material que no debe salir del ordenador.
+#
+# DOS COSAS QUE CONVIENE SABER ANTES DE TOCARLO:
+#
+# 1. Trabaja por ARCHIVOS, no por contenido. No sabe mirar dentro
+#    de un archivo ni dejar fuera una parte de él. Si aquí
+#    escribiera "style.css", no se publicaría una versión
+#    recortada: no se publicaría la hoja de estilos en absoluto, y
+#    la web saldría sin diseño.
+#
+# 2. Solo vale para lo que git NO está siguiendo ya. Si un archivo
+#    se subió una vez, añadirlo aquí no lo borra del repositorio;
+#    hay que sacarlo a mano con "git rm --cached <archivo>".
+#    Comprobado antes de escribir esto: ahora mismo no hay ninguno
+#    de estos archivos en el repositorio, así que la lista llega a
+#    tiempo y no hay nada que rescatar.
+#
+# Las reglas van de lo que YA puede pasar a lo que podría pasar más
+# adelante. Ninguna está de adorno: cada bloque explica qué programa
+# crea esos archivos y qué pasaría si se colaran.
+# ============================================================
+
+
+# ---- macOS ----
+# .DS_Store lo crea el Finder en CUALQUIER carpeta que abras, y
+# guarda cómo la estás viendo: el tamaño de los iconos, el orden de
+# la lista, la posición de la ventana. No tiene nada que ver con la
+# web. Es el archivo que más se cuela en los repositorios de quien
+# trabaja en Mac, porque aparece solo con abrir la carpeta de
+# assets para mirar una imagen.
+.DS_Store
+
+# Los "._" son el gemelo invisible de un archivo. El Mac los crea
+# al copiar algo a un disco que no entiende su formato (un USB, un
+# disco de Windows, un servidor): parte el archivo en dos y guarda
+# en este los datos extra. Si copias el proyecto a un USB y lo
+# devuelves, vuelve lleno de ellos.
+._*
+
+# Las otras dos carpetas ocultas del sistema: el índice de búsqueda
+# de Spotlight y la papelera de los discos externos.
+.Spotlight-V100
+.Trashes
+
+
+# ---- Windows ----
+# No lo uso, pero cuesta una línea y cubre el día que abra el
+# proyecto en otro ordenador. Thumbs.db es el equivalente de
+# .DS_Store: la caché de miniaturas del explorador de archivos.
+Thumbs.db
+ehthumbs.db
+
+
+# ---- Editores ----
+# .vscode guarda MIS ajustes de Visual Studio Code, no los del
+# proyecto: qué archivos tengo abiertos, mis puntos de interrupción,
+# mis extensiones. Quien clone el repositorio tiene los suyos y no
+# le sirven los míos.
+# (Hay proyectos que SÍ publican esta carpeta a propósito, para que
+# todo un equipo comparta la misma configuración. Aquí no: el
+# proyecto es mío y no hay equipo con el que igualar nada.)
+.vscode/
+.idea/
+
+# Archivos a medio guardar de los editores de toda la vida: Vim deja
+# un .swp mientras tiene el archivo abierto y muchos editores dejan
+# una copia terminada en ~ al guardar encima.
+*.swp
+*~
+
+
+# ---- Material de trabajo de diseño ----
+# ESTE BLOQUE ES EL QUE MÁS ME IMPORTA AHORA MISMO.
+# Las miniaturas de los proyectos las estoy montando en Photoshop, y
+# el archivo de trabajo (.psd) no es lo que la web necesita: la web
+# carga el .webp exportado, que pesa unos 100 KB. El .psd lleva
+# dentro todas las capas, las máscaras y el historial, y pesa de
+# decenas a cientos de megas.
+#
+# Por qué es un riesgo real y no una manía: GitHub avisa a partir de
+# 50 MiB por archivo y BLOQUEA la subida a partir de 100 MiB
+# (comprobado en su documentación). Un .psd con muchas capas pasa de
+# 100 MiB sin esfuerzo. Y lo peor es que, aunque luego lo borre, el
+# archivo se queda dentro del historial de git para siempre y sacarlo
+# de ahí es un lío. Mejor que no entre nunca.
+#
+# OJO: esta regla es PREVENTIVA y hoy no deja nada fuera. No hay
+# ningún .psd dentro del proyecto ni ninguna carpeta de Photoshop
+# aquí; comprobado. Lo que hace es esperar: el día que guarde un
+# .psd dentro de esta carpeta, git no lo subirá. Mis archivos de
+# trabajo de Photoshop viven donde yo decida guardarlos, en mis
+# documentos, y eso no es asunto del repositorio.
+*.psd
+*.psb
+*.ai
+*.sketch
+*.fig
+
+
+# ---- Secretos ----
+# Hoy la web no tiene servidor ni contraseñas: el contacto es un
+# mailto: y no hay formulario. O sea que este bloque no protege nada
+# todavía, Y ESO ES EXACTAMENTE POR LO QUE ESTÁ AQUÍ.
+#
+# El día que ponga un formulario de contacto de verdad (Formspree,
+# EmailJS, Netlify Forms) tendré una clave de ese servicio. Lo normal
+# es guardarla en un archivo .env. Si ese día el .gitignore no la
+# está esperando, la clave se sube a un repositorio PÚBLICO con un
+# solo "git add .", y a partir de ahí cualquiera puede usar mi cuenta.
+# Hay robots que rastrean GitHub buscando precisamente eso.
+#
+# Una clave publicada no se arregla borrándola: se arregla
+# invalidándola en el servicio y pidiendo otra, porque queda en el
+# historial. Por eso la red se pone ANTES de necesitarla.
+.env
+.env.*
+*.pem
+*.key
+secrets.json
+
+
+# ---- Dependencias ----
+# Tampoco lo uso: esta web no tiene sistema de compilación, no hay
+# npm, y los archivos se cargan tal cual los escribo.
+#
+# Está por lo mismo que el bloque anterior. Si algún día instalo
+# cualquier herramienta con npm, se crea una carpeta node_modules con
+# DECENAS DE MILES de archivos que no son míos (son las librerías
+# descargadas) y que cualquiera puede volver a bajar con un
+# "npm install". Subirla es el error más repetido de quien empieza:
+# convierte un repositorio de 9 MB en uno de cientos.
+node_modules/
+package-lock.json.bak
+
+
+# ---- Registros y temporales ----
+*.log
+*.tmp
+.cache/
