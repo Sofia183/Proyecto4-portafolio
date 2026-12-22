@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pixel Patio</title>
+    <meta name="description" content="Pixel Patio: tres minijuegos retro para jugar en el navegador. Tres en Raya para dos, Piedra, Papel o Tijera contra Sofia y un juego de Memoria de colores." />
+    <link rel="canonical" href="https://sofiaromucho.com/pixel-patio/" />
+
+    <!-- ===== Vista previa al compartir (Open Graph) =====
+         Imagen en public/: su URL no cambia.
+         Si cambia la dirección del juego: actualizar og:url y og:image -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="sofiaromucho.com" />
+    <meta property="og:title" content="Pixel Patio" />
+    <meta property="og:description" content="Tres minijuegos retro para jugar en el navegador: Tres en Raya, Piedra, Papel o Tijera y Memoria." />
+    <meta property="og:url" content="https://sofiaromucho.com/pixel-patio/" />
+    <meta property="og:image" content="https://sofiaromucho.com/pixel-patio/og-image.jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Menú de Pixel Patio con los tres juegos: Tres en Raya, Piedra, Papel o Tijera y Memoria" />
+    <meta property="og:locale" content="es_ES" />
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- ===== Recursos ===== -->
+    <!-- Favicon (el del portafolio) -->
+    <link rel="icon" type="image/webp" href="./assets/icono_sr-Bh1ctxKt.webp" />
+    <!-- Fuente VT323 local (ver @font-face en style.css) -->
+    <link rel="preload" href="./assets/VT323-fuente-BAkMREcp.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" crossorigin src="./assets/index-BKeRHV-b.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-LMUDjV9H.css">
+  </head>
+  <body>
+      <!-- ==================== MENÚ PRINCIPAL ==================== -->
+    <header class="main-header">
+      <!-- Vídeo de fondo (solo en el menú) -->
+      <video class="bg-video" src="./assets/background1-B5ELH106.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+
+      <nav class="game-nav" aria-label="Selector de juegos">
+        <a class="game-card" href="#tres-en-raya">
+          <img src="./assets/tres-en-raya-3VQ6CtUd.webp" alt="" width="480" height="360" />
+          <span class="game-card-title">Tres en Raya</span>
+        </a>
+        <a class="game-card" href="#piedra-papel-tijera">
+          <img src="./assets/piedra-papel-o-tijera-DT8YkXwL.webp" alt="" width="480" height="360" />
+          <span class="game-card-title">Piedra, Papel o Tijera</span>
+        </a>
+        <a class="game-card" href="#memoria">
+          <img src="./assets/memoria-D5NhQphG.webp" alt="" width="480" height="360" />
+          <span class="game-card-title">Memoria</span>
+        </a>
+      </nav>
+    </header>
+
+
+
+    <!-- ==================== TRES EN RAYA ==================== -->
+    <section id="tres-en-raya" class="game-section" role="region" aria-label="Juego Tres en Raya" hidden>
+      <!-- Fondo del juego -->
+      <div class="game-bg game-bg--tres-en-raya" aria-hidden="true"></div>
+
+      <!-- Cerrar (X): vuelve al menú -->
+      <a class="cerrar-btn" href="#" aria-label="Cerrar juego y volver al menú">
+        <img src="./assets/cerrar-B3X6ZmU6.webp" alt="" width="120" height="120" />
+      </a>
+
+      <h2 class="titulo-especial">Tres en Raya</h2>
+      <div id="board" class="board" role="group" aria-label="Tablero de juego">
+        <!-- 9 casillas: las crea tresEnRaya.js -->
+      </div>
+      <div id="game-info" class="game-info" aria-live="polite" aria-atomic="true">
+        <p id="turn-info">Pulsa Iniciar juego</p>
+        <p id="score-info"><span class="score-x">X: 0</span> | <span class="score-o">O: 0</span></p>
+      </div>
+      <button id="restart-btn" class="btn-juego">Iniciar juego</button>
+
+      <!-- Cuenta atrás 3-2-1 -->
+      <div id="cuenta-atras" class="cuenta-atras" aria-live="assertive" hidden></div>
+
+      <!-- Cartel con OK: quién empieza / avisos -->
+      <div id="instrucciones-tres" class="mensaje-logro instrucciones" role="dialog" aria-modal="true" aria-labelledby="instrucciones-tres-texto" hidden>
+        <p id="instrucciones-tres-texto"></p>
+        <button type="button" id="ok-tres" class="ok-btn" aria-label="OK, empezar">
+          <img src="data:image/webp;base64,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" alt="" width="142" height="112" />
+        </button>
+      </div>
+    </section>
+
+      <!-- ==================== PIEDRA, PAPEL O TIJERA ==================== -->
+<section id="piedra-papel-tijera" class="game-section" role="region" aria-label="Juego Piedra, Papel o Tijera" hidden>
+  <!-- Fondo del juego -->
+  <div class="game-bg game-bg--piedra-papel-tijera" aria-hidden="true"></div>
+
+  <!-- Cerrar (X): vuelve al menú -->
+  <a class="cerrar-btn" href="#" aria-label="Cerrar juego y volver al menú">
+    <img src="./assets/cerrar-B3X6ZmU6.webp" alt="" width="120" height="120" />
+  </a>
+
+  <h2 class="titulo-especial">Piedra, Papel o Tijera</h2>
+  
+  <div class="choices">
+    <button data-choice="piedra" aria-label="Piedra">✊</button>
+    <button data-choice="papel" aria-label="Papel">✋</button>
+    <button data-choice="tijera" aria-label="Tijera">✌️</button>
+  </div>
+
+  <div id="resultado" aria-live="polite" aria-atomic="true" class="game-info">
+    <!-- Qué eligió Sofia (va antes del resultado) -->
+    <p id="eleccion-sofia" class="eleccion-sofia"></p>
+    <p id="resultado-text">Haz tu elección</p>
+    <p id="score-ppt">Jugador: 0 | Sofia: 0</p>
+  </div>
+
+  <!-- Invisible hasta la primera jugada (espacio reservado) -->
+  <button id="restart-ppt-btn" class="btn-juego invisible">Reiniciar juego</button>
+
+  <!-- Fin de partida: aquí se mueve el control de modo -->
+  <div id="fin-ppt" class="fin-partida" hidden>
+    <button type="button" id="otra-vez-ppt" class="btn-juego">Jugar otra vez</button>
+  </div>
+
+  <!-- Cuenta atrás 3-2-1 -->
+  <div id="cuenta-atras-ppt" class="cuenta-atras" aria-live="assertive" hidden></div>
+
+  <!-- Cartel de presentación: modo, regla, explicación y OK -->
+  <div id="instrucciones-ppt" class="mensaje-logro instrucciones" role="dialog" aria-modal="true" aria-labelledby="regla-ppt" hidden>
+    <!-- Control de modo (pasa a la caja al terminar) -->
+    <div id="modo-ppt-control" class="modo-control">
+      <label for="modo-ppt" class="dificultad-label">Modo:</label>
+      <!-- Oculto: selector.js dibuja el desplegable -->
+      <select id="modo-ppt">
+        <option value="1">A 1 ronda</option>
+        <option value="3" selected>A 3 rondas</option>
+      </select>
+    </div>
+
+    <p id="regla-ppt" class="regla"></p>
+    <p class="pista-instrucciones">Elige un gesto y Sofia elegirá el suyo al instante.</p>
+
+    <button type="button" id="ok-ppt" class="ok-btn" aria-label="OK, empezar">
+      <img src="data:image/webp;base64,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" alt="" width="142" height="112" />
+    </button>
+  </div>
+
+  <!-- Aviso: Reiniciar con la partida a medias -->
+  <div id="aviso-ppt" class="mensaje-logro instrucciones" role="dialog" aria-modal="true" aria-labelledby="aviso-ppt-texto" hidden>
+    <p id="aviso-ppt-texto"></p>
+    <button type="button" id="ok-aviso-ppt" class="ok-btn" aria-label="OK, seguir jugando">
+      <img src="data:image/webp;base64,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" alt="" width="142" height="112" />
+    </button>
+  </div>
+</section>
+
+
+  <!-- ==================== MEMORIA ==================== -->
+<section id="memoria" class="game-section" role="region" aria-label="Juego de Memoria" hidden>
+  <!-- Fondo del juego -->
+  <div class="game-bg game-bg--memoria" aria-hidden="true"></div>
+
+  <!-- Cerrar (X): vuelve al menú -->
+  <a class="cerrar-btn" href="#" aria-label="Cerrar juego y volver al menú">
+    <img src="./assets/cerrar-B3X6ZmU6.webp" alt="" width="120" height="120" />
+  </a>
+
+  <h2 class="titulo-especial">Juego de Memoria</h2>
+  <!-- 8 colores: los 4 últimos solo en Difícil -->
+  <div id="memoria-board" class="memoria-board" role="group" aria-label="Tablero de memoria">
+    <button type="button" class="color-btn verde" id="verde" data-color="verde" aria-label="Verde"></button>
+    <button type="button" class="color-btn rojo" id="rojo" data-color="rojo" aria-label="Rojo"></button>
+    <button type="button" class="color-btn amarillo" id="amarillo" data-color="amarillo" aria-label="Amarillo"></button>
+    <button type="button" class="color-btn azul" id="azul" data-color="azul" aria-label="Azul"></button>
+    <button type="button" class="color-btn morado" id="morado" data-color="morado" aria-label="Morado" hidden></button>
+    <button type="button" class="color-btn rosa" id="rosa" data-color="rosa" aria-label="Rosa" hidden></button>
+    <button type="button" class="color-btn naranja" id="naranja" data-color="naranja" aria-label="Naranja" hidden></button>
+    <button type="button" class="color-btn celeste" id="celeste" data-color="celeste" aria-label="Celeste" hidden></button>
+</div>
+
+  <p id="nivel-info">Nivel: 1</p>
+
+<div class="dificultad-controles">
+  <label for="dificultad" class="dificultad-label">Dificultad:</label>
+  <!-- Oculto: selector.js dibuja el desplegable -->
+<select id="dificultad">
+  <option value="facil">Fácil</option>
+  <option value="dificil">Difícil</option>
+</select>
+  <button id="start-memoria" class="btn-juego">Iniciar juego</button>
+</div>
+
+  <!-- Cuenta atrás 3-2-1 -->
+  <div id="cuenta-atras-memoria" class="cuenta-atras" aria-live="assertive" hidden></div>
+
+  <!-- Cartel de instrucciones con OK -->
+  <div id="instrucciones-memoria" class="mensaje-logro instrucciones" role="dialog" aria-modal="true" aria-labelledby="instrucciones-texto" hidden>
+    <p id="instrucciones-texto"></p>
+    <button type="button" id="ok-memoria" class="ok-btn" aria-label="OK, empezar">
+      <img src="data:image/webp;base64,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" alt="" width="142" height="112" />
+    </button>
+  </div>
+
+  <!-- Cartel central: logros (niveles 5, 10, 20, 50) y fallo -->
+  <div id="mensaje-logro" class="mensaje-logro" aria-live="assertive" hidden></div>
+</section>
+
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+  </body>
+</html>
